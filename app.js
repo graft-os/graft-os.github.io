@@ -9,7 +9,7 @@
     en: {
       metaTitle: "graft — Functional Package Manager with Zero-Patch FHS Sandboxes",
       metaDesc:
-        "A functional package manager in Rust that grafts Debian, Arch, Ubuntu, CachyOS, Alpine, and Nix registries onto a statically typed functional DSL, read-only CAS, and zero-patch FHS sandboxes.",
+        "A functional package manager in Rust that grafts Debian, Arch, Fedora, openSUSE, Void, Ubuntu, CachyOS, Alpine, and Nix registries onto a statically typed functional DSL, read-only CAS, and zero-patch FHS sandboxes.",
       "nav.overview": "Overview",
       "nav.registries": "Registries",
       "nav.abi": "ABI Safety",
@@ -22,7 +22,7 @@
       "hero.chip": "Rust · Typed Functional DSL · Zero-Patch FHS",
       "hero.title": "Experience liftoff with<br />a typed functional core.",
       "hero.subtitle":
-        "Siphon verified binaries from <strong>Debian, Arch, Ubuntu, CachyOS, Alpine, and Nix</strong> into a kernel-immutable CAS store—running untouched in zero-patch FHS sandboxes with compile-time ABI safety.",
+        "Siphon verified binaries from <strong>Debian, Arch, Fedora, openSUSE, Void, Ubuntu, CachyOS, Alpine, and Nix</strong> into a kernel-immutable CAS store—running untouched in zero-patch FHS sandboxes with compile-time ABI safety.",
       "hero.ctaStart": "Quick Start",
       "hero.ctaDsl": "Explore DSL",
       "hero.stat1": "First-class registries",
@@ -56,7 +56,7 @@
       "why.c3Old":
         "Slow monorepo evaluation and massive cache rebuilds just to get standard stable packages.",
       "why.c3New":
-        "Siphon signed binaries directly from Debian Trixie (<code>-updates</code> &amp; <code>-security</code>), Arch, Ubuntu, CachyOS, Alpine, and <code>cache.nixos.org</code> into a deduplicated CAS pinned by <code>graft.lock</code>.",
+        "Siphon signed binaries directly from Debian Trixie (<code>-updates</code> &amp; <code>-security</code>), Arch, Fedora, openSUSE, Void, Ubuntu, CachyOS, Alpine, and <code>cache.nixos.org</code> into a deduplicated CAS pinned by <code>graft.lock</code>.",
 
       "reg.eyebrow": "Multi-Ecosystem Siphons",
       "reg.title": "Borrow from every Linux ecosystem, verified and pinned.",
@@ -77,6 +77,12 @@
         "Noble &amp; upstream components (<code>main</code>, <code>universe</code>, <code>multiverse</code>) plus third-party PPAs.",
       "reg.descAlpine":
         "Minimal <code>APKINDEX</code> musl packages for ultra-lean toolchains and isolated static/musl CLIs.",
+      "reg.descFedora":
+        "Fedora 42+ &amp; Rawhide <code>Everything</code> + <code>updates</code> with SHA256-verified <code>repomd.xml</code> and pure-Rust RPM/CPIO unpacking.",
+      "reg.descOpensuse":
+        "Tumbleweed, Slowroll &amp; Leap RPM-MD repositories with OSV CVE auditing and <code>aarch64</code> ports support.",
+      "reg.descVoid":
+        "Rolling XBPS packages for both <code>glibc</code> and <code>musl</code> ABI domains parsed directly from <code>repodata</code> plists.",
       "reg.descPkgbuild":
         "Vendor AUR/Arch <code>PKGBUILD</code>s with <code>.SRCINFO</code> sandboxes, or layer signed apt repos like Docker.",
 
@@ -94,7 +100,7 @@
       "arch.s1Name": "Typed DSL & Evaluator",
       "arch.s1Sub": "Parser · Phantom ABI · Lazy Records",
       "arch.s2Name": "Registry Siphons",
-      "arch.s2Sub": "InRelease · pacman .db · APKINDEX · NAR",
+      "arch.s2Sub": "InRelease · RPM-MD · XBPS · pacman · APKINDEX · NAR",
       "arch.s3Name": "Backtracking Solver",
       "arch.s3Sub": "OR-deps · Conflicts · graft.lock",
       "arch.s4Name": "Read-Only CAS",
@@ -118,7 +124,7 @@
         "<code>graft eval --hashes</code> computes structural hashes that ignore comments, formatting, and alpha-equivalent local variable renames.",
       "feat.b5Title": "Cryptographic Verification & Offline Replay",
       "feat.b5Desc":
-        "SHA256 chains across Debian <code>InRelease</code>, <code>gpgv</code> signatures for extra apt repos, ed25519 verification for Nix narinfos, plus strict <code>GRAFT_OFFLINE=1 --locked</code> replay.",
+        "SHA256 chains across Debian <code>InRelease</code> and RPM-MD <code>repomd.xml</code>, <code>gpgv</code> signatures for extra apt repos, ed25519 verification for Nix narinfos, plus strict <code>GRAFT_OFFLINE=1 --locked</code> replay.",
       "feat.b6Title": "Clean Binary Exposure & Atomic Profiles",
       "feat.b6Desc":
         "<code>graft install</code>, <code>graft home</code>, and <code>isolate(...)</code> expose <em>only</em> the binaries of requested root packages—never leaking transitive tools like <code>ldd</code> or <code>iconv</code>—with full generation diffing (<code>profile diff</code>), instant rollbacks, and garbage collection.",
@@ -171,7 +177,7 @@
     ko: {
       metaTitle: "graft — 제로 패치 FHS 샌드박스를 갖춘 함수형 패키지 매니저",
       metaDesc:
-        "Debian, Arch, Ubuntu, CachyOS, Alpine, Nix 레지스트리를 정적 타입 함수형 DSL, 읽기 전용 CAS, 제로 패치 FHS 샌드박스 위에 접목하는 Rust 기반 함수형 패키지 매니저.",
+        "Debian, Arch, Fedora, openSUSE, Void, Ubuntu, CachyOS, Alpine, Nix 레지스트리를 정적 타입 함수형 DSL, 읽기 전용 CAS, 제로 패치 FHS 샌드박스 위에 접목하는 Rust 기반 함수형 패키지 매니저.",
       "nav.overview": "개요",
       "nav.registries": "레지스트리",
       "nav.abi": "ABI 안전성",
@@ -184,7 +190,7 @@
       "hero.chip": "Rust · 정적 타입 함수형 DSL · 제로 패치 FHS",
       "hero.title": "정적 타입 함수형 코어로<br />새로운 도약을 경험하세요.",
       "hero.subtitle":
-        "<strong>Debian, Arch, Ubuntu, CachyOS, Alpine, Nix</strong>의 검증된 바이너리를 커널 불변 CAS 저장소로 가져와, 컴파일 타임 ABI 안전성이 보장되는 제로 패치 FHS 샌드박스에서 그대로 실행합니다.",
+        "<strong>Debian, Arch, Fedora, openSUSE, Void, Ubuntu, CachyOS, Alpine, Nix</strong>의 검증된 바이너리를 커널 불변 CAS 저장소로 가져와, 컴파일 타임 ABI 안전성이 보장되는 제로 패치 FHS 샌드박스에서 그대로 실행합니다.",
       "hero.ctaStart": "빠른 시작",
       "hero.ctaDsl": "DSL 살펴보기",
       "hero.stat1": "공식 지원 레지스트리",
@@ -218,7 +224,7 @@
       "why.c3Old":
         "표준 안정 패키지를 쓰기 위해서도 거대한 모노레포 평가와 대규모 캐시 재빌드가 필요함.",
       "why.c3New":
-        "Debian Trixie(<code>-updates</code> &amp; <code>-security</code>), Arch, Ubuntu, CachyOS, Alpine, <code>cache.nixos.org</code>의 서명된 바이너리를 중복 제거 CAS로 가져와 <code>graft.lock</code>에 고정합니다.",
+        "Debian Trixie(<code>-updates</code> &amp; <code>-security</code>), Arch, Fedora, openSUSE, Void, Ubuntu, CachyOS, Alpine, <code>cache.nixos.org</code>의 서명된 바이너리를 중복 제거 CAS로 가져와 <code>graft.lock</code>에 고정합니다.",
 
       "reg.eyebrow": "멀티 에코시스템 사이펀",
       "reg.title": "모든 리눅스 생태계의 패키지를 검증하고 고정해 쓰세요.",
@@ -239,6 +245,12 @@
         "Noble 및 업스트림 컴포넌트(<code>main</code>, <code>universe</code>, <code>multiverse</code>)와 서드파티 PPA 지원.",
       "reg.descAlpine":
         "초경량 툴체인과 격리된 정적/musl CLI를 위한 미니멀 <code>APKINDEX</code> musl 패키지.",
+      "reg.descFedora":
+        "SHA256 검증된 <code>repomd.xml</code>과 순수 Rust RPM/CPIO 언팩으로 Fedora 42+ 및 Rawhide(<code>Everything</code> + <code>updates</code>)를 지원.",
+      "reg.descOpensuse":
+        "Tumbleweed, Slowroll 및 Leap RPM-MD 저장소와 OSV CVE 감사, <code>aarch64</code> ports 지원.",
+      "reg.descVoid":
+        "<code>repodata</code> plist를 직접 파싱해 <code>glibc</code>와 <code>musl</code> 두 ABI 도메인의 롤링 XBPS 패키지를 모두 지원.",
       "reg.descPkgbuild":
         "<code>.SRCINFO</code> 샌드박스로 AUR/Arch <code>PKGBUILD</code>를 벤더링하거나 Docker 같은 서명된 apt 저장소를 결합.",
 
@@ -256,7 +268,7 @@
       "arch.s1Name": "타입 DSL & 평가기",
       "arch.s1Sub": "파서 · 팬텀 ABI · 지연 레코드",
       "arch.s2Name": "레지스트리 사이펀",
-      "arch.s2Sub": "InRelease · pacman .db · APKINDEX · NAR",
+      "arch.s2Sub": "InRelease · RPM-MD · XBPS · pacman · APKINDEX · NAR",
       "arch.s3Name": "백트래킹 솔버",
       "arch.s3Sub": "OR-의존성 · 충돌 해결 · graft.lock",
       "arch.s4Name": "읽기 전용 CAS",
@@ -280,7 +292,7 @@
         "<code>graft eval --hashes</code>는 주석, 포매팅, 알파 동치인 지역 변수 이름 변경을 무시하고 구조적 해시를 계산합니다.",
       "feat.b5Title": "암호학적 검증 & 오프라인 재현",
       "feat.b5Desc":
-        "Debian <code>InRelease</code> SHA256 체인, 추가 apt 저장소 <code>gpgv</code> 서명, Nix narinfo ed25519 검증, 그리고 엄격한 <code>GRAFT_OFFLINE=1 --locked</code> 오프라인 재현을 지원합니다.",
+        "Debian <code>InRelease</code> 및 RPM-MD <code>repomd.xml</code> SHA256 체인, 추가 apt 저장소 <code>gpgv</code> 서명, Nix narinfo ed25519 검증, 그리고 엄격한 <code>GRAFT_OFFLINE=1 --locked</code> 오프라인 재현을 지원합니다.",
       "feat.b6Title": "깔끔한 바이너리 노출 & 원자적 프로파일",
       "feat.b6Desc":
         "<code>graft install</code>, <code>graft home</code>, <code>isolate(...)</code>는 요청한 루트 패키지의 바이너리<em>만</em> 노출해 <code>ldd</code>나 <code>iconv</code> 같은 전이 도구가 새어 나오지 않으며, 세대별 비교(<code>profile diff</code>), 즉시 롤백, 가비지 컬렉션을 제공합니다.",
@@ -662,6 +674,72 @@ let default = shell {
 let mini = compose alpine.{ busybox, jq, curl }`,
       cli: `graft tree alpine#curl`,
     },
+    fedora: {
+      provider: "registry.fedora",
+      title: {
+        en: "Fedora — RPM-MD Everything + Updates & Rawhide",
+        ko: "Fedora — RPM-MD Everything + 업데이트 & Rawhide",
+      },
+      abi: "Pkg<fedora:42:x86_64>",
+      summary: {
+        en: "Verifies repomd.xml → primary.xml SHA256 chains across Everything and updates (plus Rawhide), translates RPM rich boolean dependencies, unpacks .rpm CPIO payloads in pure Rust, and layers custom RPM repos like RPM Fusion or COPR.",
+        ko: "Everything과 updates(및 Rawhide) 전반의 repomd.xml → primary.xml SHA256 체인을 검증하고, RPM rich boolean 의존성을 해석하며, 순수 Rust로 .rpm CPIO 페이로드를 언팩하고 RPM Fusion·COPR 같은 커스텀 RPM 저장소 레이어링을 지원합니다.",
+      },
+      code: `import fedora from registry.fedora {
+  release = "42", -- or "41", "43", "rawhide"
+  repos = [{
+    name = "rpmfusion-free",
+    url  = "https://download1.rpmfusion.org/free/fedora/releases/$releasever/Everything/$basearch/os",
+  }],
+}
+
+let default = shell {
+  env = compose fedora.{ bash, coreutils, jq },
+}`,
+      cli: `graft run fedora#jq -- --version`,
+    },
+    opensuse: {
+      provider: "registry.opensuse",
+      title: {
+        en: "openSUSE — Tumbleweed, Slowroll & Leap",
+        ko: "openSUSE — Tumbleweed, Slowroll & Leap",
+      },
+      abi: "Pkg<opensuse:tumbleweed:x86_64>",
+      summary: {
+        en: "Streams verified RPM-MD metadata for Tumbleweed (including aarch64 ports), Slowroll, and Leap (oss + update/sle/backports), with built-in OSV vulnerability auditing via graft audit.",
+        ko: "Tumbleweed(aarch64 ports 포함), Slowroll, Leap(oss + update/sle/backports)의 검증된 RPM-MD 메타데이터를 스트리밍하며, graft audit의 OSV 취약점 감사를 기본 지원합니다.",
+      },
+      code: `import suse from registry.opensuse {
+  release = "tumbleweed", -- or "slowroll", "15.6", "16.0"
+  arch = "x86_64",
+}
+
+let tools = [
+  isolate suse.ripgrep,
+  isolate suse.jq,
+]`,
+      cli: `graft run opensuse#ripgrep -- --version`,
+    },
+    void: {
+      provider: "registry.void",
+      title: {
+        en: "Void Linux — XBPS for glibc & musl",
+        ko: "Void Linux — glibc & musl XBPS 지원",
+      },
+      abi: "Pkg<void:glibc:x86_64>",
+      summary: {
+        en: "Extracts index.plist directly from Void's zstd-compressed XBPS repodata for both glibc and musl releases across x86_64 and aarch64, keeping glibc and musl cleanly separated by phantom ABI types.",
+        ko: "x86_64와 aarch64 전반에서 Void의 zstd 압축 XBPS repodata로부터 index.plist를 직접 추출하며, glibc와 musl 릴리스를 팬텀 ABI 타입으로 깔끔하게 분리합니다.",
+      },
+      code: `import voidGlibc from registry.void { release = "glibc" }
+import voidMusl  from registry.void { release = "musl" }
+
+let default = shell {
+  env   = compose voidGlibc.{ bash, coreutils },
+  tools = [ isolate voidMusl.jq ],
+}`,
+      cli: `graft run void:musl#jq -- --version`,
+    },
     pkgbuild: {
       provider: "pkgbuild { ... } & repos = [...]",
       title: {
@@ -786,26 +864,28 @@ let working = shell {
         ko: "암호학적으로 검증된 레지스트리 인덱스 사이펀",
       },
       desc: {
-        en: "Rather than recompiling upstream packages from scratch, Graft streams and verifies native distribution indices and prebuilt archives across six ecosystems.",
-        ko: "업스트림 패키지를 처음부터 다시 컴파일하는 대신, 여섯 개 생태계의 네이티브 배포판 인덱스와 사전 빌드 아카이브를 스트리밍하며 검증합니다.",
+        en: "Rather than recompiling upstream packages from scratch, Graft streams and verifies native distribution indices and prebuilt archives across nine ecosystems.",
+        ko: "업스트림 패키지를 처음부터 다시 컴파일하는 대신, 아홉 개 생태계의 네이티브 배포판 인덱스와 사전 빌드 아카이브를 스트리밍하며 검증합니다.",
       },
       bullets: {
         en: [
           "Debian &amp; Ubuntu: <code>InRelease</code> → <code>Packages.gz/xz</code> SHA256 chain + <code>gpgv</code>.",
-          "Arch &amp; CachyOS: <code>core</code>/<code>extra</code>/<code>multilib.db</code> + third-party pacman servers.",
-          "Alpine <code>APKINDEX</code> &amp; Nix <code>cache.nixos.org</code> ed25519-signed narinfos.",
+          "Fedora &amp; openSUSE: SHA256-verified <code>repomd.xml</code> → <code>primary.xml</code> + pure-Rust RPM/CPIO.",
+          "Arch, CachyOS, Void (<code>index.plist</code>/<code>.xbps</code>), Alpine <code>APKINDEX</code> &amp; Nix ed25519 narinfos.",
         ],
         ko: [
           "Debian &amp; Ubuntu: <code>InRelease</code> → <code>Packages.gz/xz</code> SHA256 체인 + <code>gpgv</code> 서명 검증.",
-          "Arch &amp; CachyOS: <code>core</code>/<code>extra</code>/<code>multilib.db</code> 및 서드파티 pacman 서버.",
-          "Alpine <code>APKINDEX</code> 및 Nix <code>cache.nixos.org</code> ed25519 서명 narinfo.",
+          "Fedora &amp; openSUSE: SHA256 검증된 <code>repomd.xml</code> → <code>primary.xml</code> 및 순수 Rust RPM/CPIO 언팩.",
+          "Arch, CachyOS, Void(<code>index.plist</code>/<code>.xbps</code>), Alpine <code>APKINDEX</code> 및 Nix ed25519 narinfo.",
         ],
       },
       artifact: `Registry Siphons
-  ├── Debian/Ubuntu  ──► InRelease + Packages.xz + updates/security
-  ├── Arch/CachyOS   ──► core / extra / multilib.db + Chaotic-AUR
-  ├── Alpine         ──► APKINDEX.tar.gz (musl)
-  └── Nix            ──► Hydra eval + ed25519 narinfo + NAR`,
+  ├── Debian/Ubuntu   ──► InRelease + Packages.xz + updates/security
+  ├── Fedora/openSUSE ──► repomd.xml + primary.xml + .rpm (CPIO)
+  ├── Void Linux      ──► <arch>-repodata + index.plist + .xbps
+  ├── Arch/CachyOS    ──► core / extra / multilib.db + Chaotic-AUR
+  ├── Alpine          ──► APKINDEX.tar.gz (musl)
+  └── Nix             ──► Hydra eval + ed25519 narinfo + NAR`,
     },
     {
       tag: { en: "Stage 03 · Dependency Resolution", ko: "단계 03 · 의존성 해석" },

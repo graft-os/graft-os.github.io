@@ -6,7 +6,7 @@
   <title>graft — Functional Package Manager with Zero-Patch FHS Sandboxes</title>
   <meta
     name="description"
-    content="A functional package manager in Rust that grafts Debian, Arch, Ubuntu, CachyOS, Alpine, and Nix registries onto a statically typed functional DSL, read-only CAS, and zero-patch FHS sandboxes."
+    content="A functional package manager in Rust that grafts Debian, Arch, Fedora, openSUSE, Void, Ubuntu, CachyOS, Alpine, and Nix registries onto a statically typed functional DSL, read-only CAS, and zero-patch FHS sandboxes."
   />
   <meta property="og:title" content="graft — Functional Package Manager" />
   <meta
@@ -159,7 +159,7 @@
         </h1>
 
         <p class="hero-subtitle reveal" style="--delay: 140ms" data-i18n-html="hero.subtitle">
-          Siphon verified binaries from <strong>Debian, Arch, Ubuntu, CachyOS, Alpine, and Nix</strong>
+          Siphon verified binaries from <strong>Debian, Arch, Fedora, openSUSE, Void, Ubuntu, CachyOS, Alpine, and Nix</strong>
           into a kernel-immutable CAS store—running untouched in zero-patch FHS sandboxes with
           compile-time ABI safety.
         </p>
@@ -190,7 +190,7 @@
 
         <div class="hero-stats reveal" style="--delay: 280ms">
           <div class="stat-pill">
-            <strong>6</strong>
+            <strong>9</strong>
             <span data-i18n="hero.stat1">First-class registries</span>
           </div>
           <div class="stat-pill">
@@ -291,7 +291,19 @@
             <span class="orb-glyph">▲</span>
             <span class="orb-label">Alpine</span>
           </button>
-          <button type="button" class="float-orb" data-jump-registry="pkgbuild" style="--orb-color: #f59e0b; --float-delay: 2.7s; --float-y: -7px" title="Inspect AUR &amp; Repos">
+          <button type="button" class="float-orb" data-jump-registry="fedora" style="--orb-color: #3c6eb4; --float-delay: 2.5s; --float-y: -9px" title="Inspect Fedora registry">
+            <span class="orb-glyph">F</span>
+            <span class="orb-label">Fedora</span>
+          </button>
+          <button type="button" class="float-orb" data-jump-registry="opensuse" style="--orb-color: #73ba25; --float-delay: 2.85s; --float-y: -11px" title="Inspect openSUSE registry">
+            <span class="orb-glyph">S</span>
+            <span class="orb-label">openSUSE</span>
+          </button>
+          <button type="button" class="float-orb" data-jump-registry="void" style="--orb-color: #2f6f4e; --float-delay: 3.15s; --float-y: -8px" title="Inspect Void Linux registry">
+            <span class="orb-glyph">V</span>
+            <span class="orb-label">Void</span>
+          </button>
+          <button type="button" class="float-orb" data-jump-registry="pkgbuild" style="--orb-color: #f59e0b; --float-delay: 3.45s; --float-y: -7px" title="Inspect AUR &amp; Repos">
             <span class="orb-glyph">⌘</span>
             <span class="orb-label">AUR</span>
           </button>
@@ -354,7 +366,7 @@
             </div>
             <div class="compare-block compare-new">
               <span class="mini-tag mini-tag-ink" data-i18n="why.after">With Graft</span>
-              <p data-i18n-html="why.c3New">Siphon signed binaries directly from Debian Trixie (<code>-updates</code> &amp; <code>-security</code>), Arch, Ubuntu, CachyOS, Alpine, and <code>cache.nixos.org</code> into a deduplicated CAS pinned by <code>graft.lock</code>.</p>
+              <p data-i18n-html="why.c3New">Siphon signed binaries directly from Debian Trixie (<code>-updates</code> &amp; <code>-security</code>), Arch, Fedora, openSUSE, Void, Ubuntu, CachyOS, Alpine, and <code>cache.nixos.org</code> into a deduplicated CAS pinned by <code>graft.lock</code>.</p>
             </div>
           </article>
         </div>
@@ -428,6 +440,33 @@
                 <span class="reg-tag">musl</span>
               </div>
               <p class="reg-desc" data-i18n-html="reg.descAlpine">Minimal <code>APKINDEX</code> musl packages for ultra-lean toolchains and isolated static/musl CLIs.</p>
+            </button>
+
+            <button type="button" class="registry-card" data-registry="fedora" role="tab" aria-selected="false">
+              <div class="reg-head">
+                <span class="reg-dot" style="--dot:#3c6eb4"></span>
+                <span class="reg-name">Fedora</span>
+                <span class="reg-tag">RPM-MD</span>
+              </div>
+              <p class="reg-desc" data-i18n-html="reg.descFedora">Fedora 42+ &amp; Rawhide <code>Everything</code> + <code>updates</code> with SHA256-verified <code>repomd.xml</code> and pure-Rust RPM/CPIO unpacking.</p>
+            </button>
+
+            <button type="button" class="registry-card" data-registry="opensuse" role="tab" aria-selected="false">
+              <div class="reg-head">
+                <span class="reg-dot" style="--dot:#73ba25"></span>
+                <span class="reg-name">openSUSE</span>
+                <span class="reg-tag">Tumbleweed / Leap</span>
+              </div>
+              <p class="reg-desc" data-i18n-html="reg.descOpensuse">Tumbleweed, Slowroll &amp; Leap RPM-MD repositories with OSV CVE auditing and <code>aarch64</code> ports support.</p>
+            </button>
+
+            <button type="button" class="registry-card" data-registry="void" role="tab" aria-selected="false">
+              <div class="reg-head">
+                <span class="reg-dot" style="--dot:#2f6f4e"></span>
+                <span class="reg-name">Void Linux</span>
+                <span class="reg-tag">XBPS</span>
+              </div>
+              <p class="reg-desc" data-i18n-html="reg.descVoid">Rolling XBPS packages for both <code>glibc</code> and <code>musl</code> ABI domains parsed directly from <code>repodata</code> plists.</p>
             </button>
 
             <button type="button" class="registry-card" data-registry="pkgbuild" role="tab" aria-selected="false">
@@ -536,7 +575,7 @@
           <button type="button" class="pipe-step" data-stage="1">
             <span class="pipe-num">02</span>
             <strong data-i18n="arch.s2Name">Registry Siphons</strong>
-            <span class="pipe-sub" data-i18n="arch.s2Sub">InRelease · pacman .db · APKINDEX · NAR</span>
+            <span class="pipe-sub" data-i18n="arch.s2Sub">InRelease · RPM-MD · XBPS · pacman · APKINDEX · NAR</span>
           </button>
           <button type="button" class="pipe-step" data-stage="2">
             <span class="pipe-num">03</span>
@@ -624,9 +663,9 @@
             <div class="bento-icon" aria-hidden="true">⛨</div>
             <h3 data-i18n="feat.b5Title">Cryptographic Verification &amp; Offline Replay</h3>
             <p data-i18n-html="feat.b5Desc">
-              SHA256 chains across Debian <code>InRelease</code>, <code>gpgv</code> signatures for
-              extra apt repos, ed25519 verification for Nix narinfos, plus strict
-              <code>GRAFT_OFFLINE=1 --locked</code> replay.
+              SHA256 chains across Debian <code>InRelease</code> and RPM-MD <code>repomd.xml</code>,
+              <code>gpgv</code> signatures for extra apt repos, ed25519 verification for Nix narinfos,
+              plus strict <code>GRAFT_OFFLINE=1 --locked</code> replay.
             </p>
           </article>
 
@@ -705,13 +744,15 @@ cargo run --release -- self-install</code></pre>
               <span class="qs-step">02</span>
               <h3 data-i18n="qs.s2Title">Run ad-hoc tools across distros</h3>
               <button type="button" class="copy-mini copy-light" data-copy="graft run debian#jq -- --version
-graft run nix#ripgrep -- --version
-graft run cachyos:v3#fastfetch" data-i18n="common.copy">Copy</button>
+graft run fedora#jq -- --version
+graft run void:musl#jq -- --version
+graft run nix#ripgrep -- --version" data-i18n="common.copy">Copy</button>
             </div>
             <pre class="code-block compact dark-surface"><code><span class="tok-cm"># Zero-patch ad-hoc execution from any registry</span>
 graft run debian#jq -- --version
-graft run nix#ripgrep -- --version
-graft run cachyos:v3#fastfetch</code></pre>
+graft run fedora#jq -- --version
+graft run void:musl#jq -- --version
+graft run nix#ripgrep -- --version</code></pre>
           </div>
 
           <div class="qs-card reveal" style="--delay: 140ms">
