@@ -61,7 +61,7 @@
   --shadow-stage: 0 36px 90px -24px rgba(12, 13, 17, 0.28), 0 6px 20px -6px rgba(12, 13, 17, 0.12);
 
   /* Typography */
-  --font-sans: "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-sans: "DM Sans", "Noto Sans KR", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Segoe UI", Roboto, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
   /* Radii */
@@ -320,6 +320,56 @@ li code,
   display: flex;
   align-items: center;
   gap: 8px;
+}
+
+html[lang="ko"] {
+  word-break: keep-all;
+  overflow-wrap: break-word;
+}
+
+html[lang="ko"] .hero-title {
+  letter-spacing: -0.035em;
+  line-height: 1.14;
+}
+
+html[lang="ko"] .display-title,
+html[lang="ko"] .cta-banner h2 {
+  letter-spacing: -0.03em;
+  line-height: 1.18;
+}
+
+.lang-switch {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px;
+  height: 36px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--line);
+  background: var(--bg-elevated);
+  gap: 2px;
+}
+
+.lang-opt {
+  border: 0;
+  background: transparent;
+  color: var(--ink-secondary);
+  font-size: 0.78rem;
+  font-weight: 500;
+  height: 28px;
+  padding: 0 10px;
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+  transition: background-color 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.lang-opt:hover {
+  color: var(--ink);
+}
+
+.lang-opt.active {
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
 }
 
 .icon-pill-btn {
@@ -2059,8 +2109,15 @@ body.motion-paused .float-orb {
   }
 
   .nav-links,
-  .header-actions .pill-btn {
+  .header-actions .pill-btn,
+  .icon-pill-btn .fx-label {
     display: none;
+  }
+
+  .icon-pill-btn {
+    width: 36px;
+    padding: 0;
+    justify-content: center;
   }
 
   .mobile-menu-btn {

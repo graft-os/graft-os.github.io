@@ -20,18 +20,30 @@
   <script>
     (() => {
       try {
-        const stored = localStorage.getItem("graft-theme");
-        const theme = stored === "dark" || stored === "light" ? stored : "light";
+        const storedTheme = localStorage.getItem("graft-theme");
+        const theme = storedTheme === "dark" || storedTheme === "light" ? storedTheme : "light";
         document.documentElement.setAttribute("data-theme", theme);
+
+        const urlLang = new URLSearchParams(window.location.search).get("lang");
+        const storedLang = localStorage.getItem("graft-lang");
+        const navLang = (navigator.language || "").toLowerCase().startsWith("ko") ? "ko" : "en";
+        const lang =
+          urlLang === "ko" || urlLang === "en"
+            ? urlLang
+            : storedLang === "ko" || storedLang === "en"
+              ? storedLang
+              : navLang;
+        document.documentElement.setAttribute("lang", lang);
       } catch {
         document.documentElement.setAttribute("data-theme", "light");
+        document.documentElement.setAttribute("lang", "en");
       }
     })();
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
-    href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=JetBrains+Mono:ital,wght@0,400;0,500;0,600;1,400&display=swap"
+    href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=JetBrains+Mono:ital,wght@0,400;0,500;0,600;1,400&family=Noto+Sans+KR:wght@400;500;600;700&display=swap"
     rel="stylesheet"
   />
   <link rel="stylesheet" href="./styles.css" />
@@ -47,15 +59,20 @@
       </a>
 
       <nav class="nav-links" aria-label="Primary navigation">
-        <a href="#why">Overview</a>
-        <a href="#registries">Registries</a>
-        <a href="#abi-safety">ABI Safety</a>
-        <a href="#architecture">Architecture</a>
-        <a href="#language">Language</a>
-        <a href="#quickstart">Quick Start</a>
+        <a href="#why" data-i18n="nav.overview">Overview</a>
+        <a href="#registries" data-i18n="nav.registries">Registries</a>
+        <a href="#abi-safety" data-i18n="nav.abi">ABI Safety</a>
+        <a href="#architecture" data-i18n="nav.arch">Architecture</a>
+        <a href="#language" data-i18n="nav.language">Language</a>
+        <a href="#quickstart" data-i18n="nav.quickstart">Quick Start</a>
       </nav>
 
       <div class="header-actions">
+        <div class="lang-switch" role="group" aria-label="Language switcher">
+          <button type="button" class="lang-opt" data-set-lang="en" aria-pressed="true">EN</button>
+          <button type="button" class="lang-opt" data-set-lang="ko" aria-pressed="false">한국어</button>
+        </div>
+
         <button
           type="button"
           class="icon-pill-btn"
@@ -65,7 +82,7 @@
           title="Toggle antigravity particle motion"
         >
           <span class="fx-dot" aria-hidden="true"></span>
-          <span class="fx-label">Motion</span>
+          <span class="fx-label" data-i18n="header.motion">Motion</span>
         </button>
 
         <button
@@ -111,12 +128,12 @@
     </div>
 
     <div class="mobile-nav" id="mobile-nav" hidden>
-      <a href="#why">Overview</a>
-      <a href="#registries">Registries</a>
-      <a href="#abi-safety">ABI Safety</a>
-      <a href="#architecture">Architecture</a>
-      <a href="#language">Language</a>
-      <a href="#quickstart">Quick Start</a>
+      <a href="#why" data-i18n="nav.overview">Overview</a>
+      <a href="#registries" data-i18n="nav.registries">Registries</a>
+      <a href="#abi-safety" data-i18n="nav.abi">ABI Safety</a>
+      <a href="#architecture" data-i18n="nav.arch">Architecture</a>
+      <a href="#language" data-i18n="nav.language">Language</a>
+      <a href="#quickstart" data-i18n="nav.quickstart">Quick Start</a>
       <a href="https://github.com/graft-os/graft" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
     </div>
   </header>
@@ -133,15 +150,15 @@
           <img src="./favicon.svg" alt="" width="18" height="18" />
           <span>graft</span>
           <span class="chip-sep">·</span>
-          <span class="chip-muted">Rust · Typed Functional DSL · Zero-Patch FHS</span>
+          <span class="chip-muted" data-i18n="hero.chip">Rust · Typed Functional DSL · Zero-Patch FHS</span>
         </div>
 
-        <h1 class="hero-title reveal" style="--delay: 70ms">
+        <h1 class="hero-title reveal" style="--delay: 70ms" data-i18n-html="hero.title">
           Experience liftoff with<br />
           a typed functional core.
         </h1>
 
-        <p class="hero-subtitle reveal" style="--delay: 140ms">
+        <p class="hero-subtitle reveal" style="--delay: 140ms" data-i18n-html="hero.subtitle">
           Siphon verified binaries from <strong>Debian, Arch, Ubuntu, CachyOS, Alpine, and Nix</strong>
           into a kernel-immutable CAS store—running untouched in zero-patch FHS sandboxes with
           compile-time ABI safety.
@@ -149,7 +166,7 @@
 
         <div class="hero-cta reveal" style="--delay: 210ms">
           <a href="#quickstart" class="pill-btn pill-primary pill-lg">
-            <span>Quick Start</span>
+            <span data-i18n="hero.ctaStart">Quick Start</span>
             <svg class="btn-arrow" viewBox="0 0 18 18" fill="none" aria-hidden="true">
               <path d="M4 9h10m0 0-3.5-3.5M14 9l-3.5 3.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
             </svg>
@@ -163,30 +180,30 @@
           >
             <span class="cmd-dollar">$</span>
             <code>graft run debian#jq</code>
-            <span class="cmd-copy-tag">Copy</span>
+            <span class="cmd-copy-tag" data-i18n="common.copy">Copy</span>
           </button>
 
           <a href="#language" class="pill-btn pill-ghost pill-lg">
-            <span>Explore DSL</span>
+            <span data-i18n="hero.ctaDsl">Explore DSL</span>
           </a>
         </div>
 
         <div class="hero-stats reveal" style="--delay: 280ms">
           <div class="stat-pill">
             <strong>6</strong>
-            <span>First-class registries</span>
+            <span data-i18n="hero.stat1">First-class registries</span>
           </div>
           <div class="stat-pill">
             <strong>0</strong>
-            <span>patchelf rewrites</span>
+            <span data-i18n="hero.stat2">patchelf rewrites</span>
           </div>
           <div class="stat-pill">
             <strong>0444</strong>
-            <span>Immutable CAS blobs</span>
+            <span data-i18n="hero.stat3">Immutable CAS blobs</span>
           </div>
           <div class="stat-pill">
             <strong>ABI</strong>
-            <span>Compile-time checked</span>
+            <span data-i18n="hero.stat4">Compile-time checked</span>
           </div>
         </div>
       </div>
@@ -210,7 +227,7 @@
               <button type="button" class="tab-btn" role="tab" aria-selected="false" data-example="dag">build_dag.graft</button>
             </div>
 
-            <button type="button" class="chrome-action-btn" id="hero-copy-btn" title="Copy snippet">
+            <button type="button" class="chrome-action-btn" id="hero-copy-btn" title="Copy snippet" data-i18n="common.copy">
               Copy
             </button>
           </div>
@@ -218,7 +235,7 @@
           <div class="stage-split">
             <div class="stage-code-pane">
               <div class="pane-kicker">
-                <span>Source · Typed Functional DSL</span>
+                <span data-i18n="stage.sourceLabel">Source · Typed Functional DSL</span>
                 <span class="pane-status-dot"></span>
               </div>
               <pre class="code-block"><code id="hero-code"></code></pre>
@@ -234,7 +251,7 @@
                   <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
                     <path d="M4.5 3.5v9l8-4.5-8-4.5Z" fill="currentColor"/>
                   </svg>
-                  <span>Replay</span>
+                  <span data-i18n="stage.replay">Replay</span>
                 </button>
               </div>
               <pre class="terminal-output" id="hero-term-out"></pre>
@@ -281,12 +298,12 @@
         </div>
 
         <div class="editorial-head center reveal">
-          <span class="section-eyebrow">Why Graft</span>
-          <h2 class="display-title">
+          <span class="section-eyebrow" data-i18n="why.eyebrow">Why Graft</span>
+          <h2 class="display-title" data-i18n-html="why.title">
             Functional reproducibility<br />
             without rebuilding the world.
           </h2>
-          <p class="section-lead">
+          <p class="section-lead" data-i18n="why.lead">
             Nix proved that purely functional, declarative environments are the right foundation—but
             left three structural pain points. Graft keeps the purity and lifts away the friction.
           </p>
@@ -296,48 +313,48 @@
           <article class="pillar-card reveal" style="--delay: 0ms">
             <div class="pillar-top">
               <span class="pillar-num">01</span>
-              <span class="pillar-cat">Language</span>
+              <span class="pillar-cat" data-i18n="why.c1Cat">Language</span>
             </div>
-            <h3>Typed Functional DSL</h3>
+            <h3 data-i18n="why.c1Title">Typed Functional DSL</h3>
             <div class="compare-block compare-old">
-              <span class="mini-tag">Before</span>
-              <p>Untyped bespoke DSL with <code>rec</code>, <code>with</code>, <code>override</code>, <code>overrideAttrs</code>, <code>finalAttrs</code>, and opaque tracebacks.</p>
+              <span class="mini-tag" data-i18n="why.before">Before</span>
+              <p data-i18n-html="why.c1Old">Untyped bespoke DSL with <code>rec</code>, <code>with</code>, <code>override</code>, <code>overrideAttrs</code>, <code>finalAttrs</code>, and opaque tracebacks.</p>
             </div>
             <div class="compare-block compare-new">
-              <span class="mini-tag mini-tag-ink">With Graft</span>
-              <p>Structural types, call-site checked lambdas, lazy open records (<code>self</code> / <code>super</code>), one deep-merge operator (<code>&amp;</code>), <code>|&gt;</code> pipelines, and multi-error <code>graft check</code>.</p>
+              <span class="mini-tag mini-tag-ink" data-i18n="why.after">With Graft</span>
+              <p data-i18n-html="why.c1New">Structural types, call-site checked lambdas, lazy open records (<code>self</code> / <code>super</code>), one deep-merge operator (<code>&amp;</code>), <code>|&gt;</code> pipelines, and multi-error <code>graft check</code>.</p>
             </div>
           </article>
 
           <article class="pillar-card reveal" style="--delay: 90ms">
             <div class="pillar-top">
               <span class="pillar-num">02</span>
-              <span class="pillar-cat">Runtime</span>
+              <span class="pillar-cat" data-i18n="why.c2Cat">Runtime</span>
             </div>
-            <h3>Zero-Patch FHS Sandboxes</h3>
+            <h3 data-i18n="why.c2Title">Zero-Patch FHS Sandboxes</h3>
             <div class="compare-block compare-old">
-              <span class="mini-tag">Before</span>
-              <p>Rewriting every ELF interpreter and RPATH with <code>patchelf</code> to point into hashed store paths—breaking upstream binaries.</p>
+              <span class="mini-tag" data-i18n="why.before">Before</span>
+              <p data-i18n-html="why.c2Old">Rewriting every ELF interpreter and RPATH with <code>patchelf</code> to point into hashed store paths—breaking upstream binaries.</p>
             </div>
             <div class="compare-block compare-new">
-              <span class="mini-tag mini-tag-ink">With Graft</span>
-              <p>Zero-copy hardlinked virtual FHS mounted read-only via <code>bwrap</code> / <code>unshare</code> with direct <code>ld-linux</code> / <code>ld-musl</code> fallback. Upstream ELFs run unmodified.</p>
+              <span class="mini-tag mini-tag-ink" data-i18n="why.after">With Graft</span>
+              <p data-i18n-html="why.c2New">Zero-copy hardlinked virtual FHS mounted read-only via <code>bwrap</code> / <code>unshare</code> with direct <code>ld-linux</code> / <code>ld-musl</code> fallback. Upstream ELFs run unmodified.</p>
             </div>
           </article>
 
           <article class="pillar-card reveal" style="--delay: 180ms">
             <div class="pillar-top">
               <span class="pillar-num">03</span>
-              <span class="pillar-cat">Ecosystem</span>
+              <span class="pillar-cat" data-i18n="why.c3Cat">Ecosystem</span>
             </div>
-            <h3>Native Binary Siphoning</h3>
+            <h3 data-i18n="why.c3Title">Native Binary Siphoning</h3>
             <div class="compare-block compare-old">
-              <span class="mini-tag">Before</span>
-              <p>Slow monorepo evaluation and massive cache rebuilds just to get standard stable packages.</p>
+              <span class="mini-tag" data-i18n="why.before">Before</span>
+              <p data-i18n-html="why.c3Old">Slow monorepo evaluation and massive cache rebuilds just to get standard stable packages.</p>
             </div>
             <div class="compare-block compare-new">
-              <span class="mini-tag mini-tag-ink">With Graft</span>
-              <p>Siphon signed binaries directly from Debian Trixie (<code>-updates</code> &amp; <code>-security</code>), Arch, Ubuntu, CachyOS, Alpine, and <code>cache.nixos.org</code> into a deduplicated CAS pinned by <code>graft.lock</code>.</p>
+              <span class="mini-tag mini-tag-ink" data-i18n="why.after">With Graft</span>
+              <p data-i18n-html="why.c3New">Siphon signed binaries directly from Debian Trixie (<code>-updates</code> &amp; <code>-security</code>), Arch, Ubuntu, CachyOS, Alpine, and <code>cache.nixos.org</code> into a deduplicated CAS pinned by <code>graft.lock</code>.</p>
             </div>
           </article>
         </div>
@@ -350,9 +367,9 @@
     <section class="section" id="registries">
       <div class="container">
         <div class="editorial-head reveal">
-          <span class="section-eyebrow">Multi-Ecosystem Siphons</span>
-          <h2 class="display-title">Borrow from every Linux ecosystem, verified and pinned.</h2>
-          <p class="section-lead">
+          <span class="section-eyebrow" data-i18n="reg.eyebrow">Multi-Ecosystem Siphons</span>
+          <h2 class="display-title" data-i18n="reg.title">Borrow from every Linux ecosystem, verified and pinned.</h2>
+          <p class="section-lead" data-i18n="reg.lead">
             Select a registry to inspect its import declaration, snapshot pinning, phantom ABI domain, and ad-hoc CLI usage.
           </p>
         </div>
@@ -363,27 +380,27 @@
               <div class="reg-head">
                 <span class="reg-dot" style="--dot:#e11d48"></span>
                 <span class="reg-name">Debian</span>
-                <span class="reg-tag">Primary</span>
+                <span class="reg-tag" data-i18n="reg.tagDebian">Primary</span>
               </div>
-              <p class="reg-desc">Trixie, Sid &amp; <code>snapshot.debian.org</code> pins with automatic <code>-updates</code> and <code>-security</code>.</p>
+              <p class="reg-desc" data-i18n-html="reg.descDebian">Trixie, Sid &amp; <code>snapshot.debian.org</code> pins with automatic <code>-updates</code> and <code>-security</code>.</p>
             </button>
 
             <button type="button" class="registry-card" data-registry="arch" role="tab" aria-selected="false">
               <div class="reg-head">
                 <span class="reg-dot" style="--dot:#0ea5e9"></span>
                 <span class="reg-name">Arch Linux</span>
-                <span class="reg-tag">Rolling</span>
+                <span class="reg-tag" data-i18n="reg.tagArch">Rolling</span>
               </div>
-              <p class="reg-desc"><code>core</code>, <code>extra</code>, <code>multilib</code>, Chaotic-AUR repos, and Arch Linux Archive date pins.</p>
+              <p class="reg-desc" data-i18n-html="reg.descArch"><code>core</code>, <code>extra</code>, <code>multilib</code>, Chaotic-AUR repos, and Arch Linux Archive date pins.</p>
             </button>
 
             <button type="button" class="registry-card" data-registry="nix" role="tab" aria-selected="false">
               <div class="reg-head">
                 <span class="reg-dot" style="--dot:#6366f1"></span>
                 <span class="reg-name">Nix Cache</span>
-                <span class="reg-tag">No Nix Needed</span>
+                <span class="reg-tag" data-i18n="reg.tagNix">No Nix Needed</span>
               </div>
-              <p class="reg-desc">Siphons ed25519-signed NARs straight from <code>cache.nixos.org</code> using nixpkgs attributes.</p>
+              <p class="reg-desc" data-i18n-html="reg.descNix">Siphons ed25519-signed NARs straight from <code>cache.nixos.org</code> using nixpkgs attributes.</p>
             </button>
 
             <button type="button" class="registry-card" data-registry="cachyos" role="tab" aria-selected="false">
@@ -392,7 +409,7 @@
                 <span class="reg-name">CachyOS</span>
                 <span class="reg-tag">v3 / v4 / znver4</span>
               </div>
-              <p class="reg-desc">CPU-optimized x86-64-v3/v4 repositories layered seamlessly over Arch's base.</p>
+              <p class="reg-desc" data-i18n-html="reg.descCachy">CPU-optimized x86-64-v3/v4 repositories layered seamlessly over Arch's base.</p>
             </button>
 
             <button type="button" class="registry-card" data-registry="ubuntu" role="tab" aria-selected="false">
@@ -401,7 +418,7 @@
                 <span class="reg-name">Ubuntu</span>
                 <span class="reg-tag">LTS</span>
               </div>
-              <p class="reg-desc">Noble &amp; upstream components (<code>main</code>, <code>universe</code>, <code>multiverse</code>) plus third-party PPAs.</p>
+              <p class="reg-desc" data-i18n-html="reg.descUbuntu">Noble &amp; upstream components (<code>main</code>, <code>universe</code>, <code>multiverse</code>) plus third-party PPAs.</p>
             </button>
 
             <button type="button" class="registry-card" data-registry="alpine" role="tab" aria-selected="false">
@@ -410,7 +427,7 @@
                 <span class="reg-name">Alpine</span>
                 <span class="reg-tag">musl</span>
               </div>
-              <p class="reg-desc">Minimal <code>APKINDEX</code> musl packages for ultra-lean toolchains and isolated static/musl CLIs.</p>
+              <p class="reg-desc" data-i18n-html="reg.descAlpine">Minimal <code>APKINDEX</code> musl packages for ultra-lean toolchains and isolated static/musl CLIs.</p>
             </button>
 
             <button type="button" class="registry-card" data-registry="pkgbuild" role="tab" aria-selected="false">
@@ -419,7 +436,7 @@
                 <span class="reg-name">AUR &amp; Repos</span>
                 <span class="reg-tag">makepkg / apt</span>
               </div>
-              <p class="reg-desc">Vendor AUR/Arch <code>PKGBUILD</code>s with <code>.SRCINFO</code> sandboxes, or layer signed apt repos like Docker.</p>
+              <p class="reg-desc" data-i18n-html="reg.descPkgbuild">Vendor AUR/Arch <code>PKGBUILD</code>s with <code>.SRCINFO</code> sandboxes, or layer signed apt repos like Docker.</p>
             </button>
           </div>
 
@@ -436,7 +453,7 @@
             <div class="detail-cli">
               <span class="term-sigil">$</span>
               <code id="reg-detail-cli"></code>
-              <button type="button" class="copy-mini" id="reg-copy-cli">Copy</button>
+              <button type="button" class="copy-mini" id="reg-copy-cli" data-i18n="common.copy">Copy</button>
             </div>
           </div>
         </div>
@@ -449,12 +466,12 @@
     <section class="section" id="abi-safety">
       <div class="container">
         <div class="editorial-head center reveal">
-          <span class="section-eyebrow">Phantom ABI Types</span>
-          <h2 class="display-title">
+          <span class="section-eyebrow" data-i18n="abi.eyebrow">Phantom ABI Types</span>
+          <h2 class="display-title" data-i18n-html="abi.title">
             Mixing incompatible ABIs fails<br />
             at compile time—never at runtime.
           </h2>
-          <p class="section-lead">
+          <p class="section-lead" data-i18n-html="abi.lead">
             Every package carries its registry domain in the type system: <code>Pkg&lt;Domain&gt;</code>.
             Toggle between a direct cross-distro <code>compose</code> and an <code>isolate</code> shim to see how <code>graft check</code> protects your FHS.
           </p>
@@ -465,11 +482,11 @@
             <div class="abi-switch" role="tablist" aria-label="ABI safety comparison">
               <button type="button" class="abi-tab active error-tab" id="abi-btn-broken" role="tab" aria-selected="true">
                 <span class="status-dot err"></span>
-                <span>Direct <code>compose</code> (Rejected)</span>
+                <span data-i18n-html="abi.tabBroken">Direct <code>compose</code> (Rejected)</span>
               </button>
               <button type="button" class="abi-tab ok-tab" id="abi-btn-safe" role="tab" aria-selected="false">
                 <span class="status-dot ok"></span>
-                <span><code>isolate</code> CLI Shim (Safe)</span>
+                <span data-i18n-html="abi.tabSafe"><code>isolate</code> CLI Shim (Safe)</span>
               </button>
             </div>
             <span class="abi-note" id="abi-note">Checked statically before a single byte is downloaded</span>
@@ -502,9 +519,9 @@
     <section class="section" id="architecture">
       <div class="container">
         <div class="editorial-head reveal">
-          <span class="section-eyebrow">System Architecture</span>
-          <h2 class="display-title">From typed <code>.graft</code> source to kernel-immutable FHS.</h2>
-          <p class="section-lead">
+          <span class="section-eyebrow" data-i18n="arch.eyebrow">System Architecture</span>
+          <h2 class="display-title" data-i18n-html="arch.title">From typed <code>.graft</code> source to kernel-immutable FHS.</h2>
+          <p class="section-lead" data-i18n="arch.lead">
             Inspect each stage of the Graft pipeline—from structural type checking and backtracking
             dependency resolution to hardlinked read-only CAS environments.
           </p>
@@ -513,28 +530,28 @@
         <div class="pipeline reveal" id="pipeline">
           <button type="button" class="pipe-step active" data-stage="0">
             <span class="pipe-num">01</span>
-            <strong>Typed DSL &amp; Evaluator</strong>
-            <span class="pipe-sub">Parser · Phantom ABI · Lazy Records</span>
+            <strong data-i18n="arch.s1Name">Typed DSL &amp; Evaluator</strong>
+            <span class="pipe-sub" data-i18n="arch.s1Sub">Parser · Phantom ABI · Lazy Records</span>
           </button>
           <button type="button" class="pipe-step" data-stage="1">
             <span class="pipe-num">02</span>
-            <strong>Registry Siphons</strong>
-            <span class="pipe-sub">InRelease · pacman .db · APKINDEX · NAR</span>
+            <strong data-i18n="arch.s2Name">Registry Siphons</strong>
+            <span class="pipe-sub" data-i18n="arch.s2Sub">InRelease · pacman .db · APKINDEX · NAR</span>
           </button>
           <button type="button" class="pipe-step" data-stage="2">
             <span class="pipe-num">03</span>
-            <strong>Backtracking Solver</strong>
-            <span class="pipe-sub">OR-deps · Conflicts · graft.lock</span>
+            <strong data-i18n="arch.s3Name">Backtracking Solver</strong>
+            <span class="pipe-sub" data-i18n="arch.s3Sub">OR-deps · Conflicts · graft.lock</span>
           </button>
           <button type="button" class="pipe-step" data-stage="3">
             <span class="pipe-num">04</span>
-            <strong>Read-Only CAS</strong>
-            <span class="pipe-sub">~/.graft/objects · 0444/0555 blobs</span>
+            <strong data-i18n="arch.s4Name">Read-Only CAS</strong>
+            <span class="pipe-sub" data-i18n="arch.s4Sub">~/.graft/objects · 0444/0555 blobs</span>
           </button>
           <button type="button" class="pipe-step" data-stage="4">
             <span class="pipe-num">05</span>
-            <strong>Zero-Patch FHS</strong>
-            <span class="pipe-sub">bwrap → unshare → ld-linux fallback</span>
+            <strong data-i18n="arch.s5Name">Zero-Patch FHS</strong>
+            <span class="pipe-sub" data-i18n="arch.s5Sub">bwrap → unshare → ld-linux fallback</span>
           </button>
         </div>
 
@@ -558,15 +575,15 @@
     <section class="section" id="features">
       <div class="container">
         <div class="editorial-head center reveal">
-          <span class="section-eyebrow">Engineering Guarantees</span>
-          <h2 class="display-title">Integrity, hermeticity, and speed built into the store.</h2>
+          <span class="section-eyebrow" data-i18n="feat.eyebrow">Engineering Guarantees</span>
+          <h2 class="display-title" data-i18n="feat.title">Integrity, hermeticity, and speed built into the store.</h2>
         </div>
 
         <div class="bento-grid">
           <article class="bento-card bento-wide reveal" style="--delay: 0ms">
             <div class="bento-icon" aria-hidden="true">◈</div>
-            <h3>Kernel-Immutable Content-Addressed Store</h3>
-            <p>
+            <h3 data-i18n="feat.b1Title">Kernel-Immutable Content-Addressed Store</h3>
+            <p data-i18n-html="feat.b1Desc">
               Every file in <code>~/.graft/objects/&lt;2hex&gt;/&lt;sha256&gt;-&lt;mode&gt;</code> is stored
               strictly read-only (<code>0444</code>/<code>0555</code>). Virtual FHS rootfs trees are
               assembled via zero-copy hardlinks—so environments share deduplicated blobs while never
@@ -577,8 +594,8 @@
 
           <article class="bento-card reveal" style="--delay: 60ms">
             <div class="bento-icon" aria-hidden="true">⟐</div>
-            <h3>CA Build DAGs with Early Cutoff</h3>
-            <p>
+            <h3 data-i18n="feat.b2Title">CA Build DAGs with Early Cutoff</h3>
+            <p data-i18n-html="feat.b2Desc">
               Multi-stage builds hash upstream stage <em>output</em> bytes, not just scripts. If an
               edited codegen stage emits identical bytes, downstream stages hit cache immediately.
             </p>
@@ -586,8 +603,8 @@
 
           <article class="bento-card reveal" style="--delay: 120ms">
             <div class="bento-icon" aria-hidden="true">⊘</div>
-            <h3>Exact Vulnerability Audits</h3>
-            <p>
+            <h3 data-i18n="feat.b3Title">Exact Vulnerability Audits</h3>
+            <p data-i18n-html="feat.b3Desc">
               Because binaries stay unmodified, <code>graft audit</code> matches source packages in
               <code>graft.lock</code> directly against OSV and the Arch Security Tracker with
               CI-ready <code>--fail-on high --fixable --json</code>.
@@ -596,8 +613,8 @@
 
           <article class="bento-card reveal" style="--delay: 0ms">
             <div class="bento-icon" aria-hidden="true">#</div>
-            <h3>Unison-Style Canonical AST Hashing</h3>
-            <p>
+            <h3 data-i18n="feat.b4Title">Unison-Style Canonical AST Hashing</h3>
+            <p data-i18n-html="feat.b4Desc">
               <code>graft eval --hashes</code> computes structural hashes that ignore comments,
               formatting, and alpha-equivalent local variable renames.
             </p>
@@ -605,8 +622,8 @@
 
           <article class="bento-card reveal" style="--delay: 60ms">
             <div class="bento-icon" aria-hidden="true">⛨</div>
-            <h3>Cryptographic Verification &amp; Offline Replay</h3>
-            <p>
+            <h3 data-i18n="feat.b5Title">Cryptographic Verification &amp; Offline Replay</h3>
+            <p data-i18n-html="feat.b5Desc">
               SHA256 chains across Debian <code>InRelease</code>, <code>gpgv</code> signatures for
               extra apt repos, ed25519 verification for Nix narinfos, plus strict
               <code>GRAFT_OFFLINE=1 --locked</code> replay.
@@ -615,8 +632,8 @@
 
           <article class="bento-card bento-wide reveal" style="--delay: 120ms">
             <div class="bento-icon" aria-hidden="true">⌘</div>
-            <h3>Clean Binary Exposure &amp; Atomic Profiles</h3>
-            <p>
+            <h3 data-i18n="feat.b6Title">Clean Binary Exposure &amp; Atomic Profiles</h3>
+            <p data-i18n-html="feat.b6Desc">
               <code>graft install</code>, <code>graft home</code>, and <code>isolate(...)</code>
               expose <em>only</em> the binaries of requested root packages—never leaking transitive
               tools like <code>ldd</code> or <code>iconv</code>—with full generation diffing
@@ -633,9 +650,9 @@
     <section class="section" id="language">
       <div class="container">
         <div class="editorial-head reveal">
-          <span class="section-eyebrow">Language &amp; Tooling</span>
-          <h2 class="display-title">Expressive syntax. Batteries-included CLI.</h2>
-          <p class="section-lead">
+          <span class="section-eyebrow" data-i18n="lang.eyebrow">Language &amp; Tooling</span>
+          <h2 class="display-title" data-i18n="lang.title">Expressive syntax. Batteries-included CLI.</h2>
+          <p class="section-lead" data-i18n-html="lang.lead">
             Explore Graft's core types, functional pipelines, built-in functions, and developer tooling
             from <a href="https://github.com/graft-os/graft/blob/main/docs/language.md" target="_blank" rel="noopener noreferrer" class="inline-link">docs/language.md ↗</a>.
           </p>
@@ -643,10 +660,10 @@
 
         <div class="lang-shell reveal">
           <div class="lang-tabs" role="tablist" aria-label="Language reference tabs">
-            <button type="button" class="lang-tab active" data-lang="types" role="tab" aria-selected="true">Values &amp; Types</button>
-            <button type="button" class="lang-tab" data-lang="pipelines" role="tab" aria-selected="false">Pipelines &amp; Records</button>
-            <button type="button" class="lang-tab" data-lang="builtins" role="tab" aria-selected="false">Builtins</button>
-            <button type="button" class="lang-tab" data-lang="cli" role="tab" aria-selected="false">CLI &amp; Editor Tooling</button>
+            <button type="button" class="lang-tab active" data-lang="types" role="tab" aria-selected="true" data-i18n="lang.tabTypes">Values &amp; Types</button>
+            <button type="button" class="lang-tab" data-lang="pipelines" role="tab" aria-selected="false" data-i18n="lang.tabPipelines">Pipelines &amp; Records</button>
+            <button type="button" class="lang-tab" data-lang="builtins" role="tab" aria-selected="false" data-i18n="lang.tabBuiltins">Builtins</button>
+            <button type="button" class="lang-tab" data-lang="cli" role="tab" aria-selected="false" data-i18n="lang.tabCli">CLI &amp; Editor Tooling</button>
           </div>
 
           <div class="lang-panel" id="lang-panel"></div>
@@ -660,9 +677,9 @@
     <section class="section" id="quickstart">
       <div class="container">
         <div class="editorial-head reveal">
-          <span class="section-eyebrow">Quick Start</span>
-          <h2 class="display-title">Try Graft in under two minutes.</h2>
-          <p class="section-lead">
+          <span class="section-eyebrow" data-i18n="qs.eyebrow">Quick Start</span>
+          <h2 class="display-title" data-i18n="qs.title">Try Graft in under two minutes.</h2>
+          <p class="section-lead" data-i18n-html="qs.lead">
             Build from source with Rust 1.85+, install Graft using its own self-hosting
             <code>graft.graft</code> recipe, and spin up zero-patch cross-distro shells immediately.
           </p>
@@ -672,10 +689,10 @@
           <div class="qs-card reveal" style="--delay: 0ms">
             <div class="qs-head">
               <span class="qs-step">01</span>
-              <h3>Clone &amp; self-install</h3>
+              <h3 data-i18n="qs.s1Title">Clone &amp; self-install</h3>
               <button type="button" class="copy-mini copy-light" data-copy="git clone https://github.com/graft-os/graft.git
 cd graft
-cargo run --release -- self-install">Copy</button>
+cargo run --release -- self-install" data-i18n="common.copy">Copy</button>
             </div>
             <pre class="code-block compact dark-surface"><code><span class="tok-cm"># Clone the repository and self-install graft</span>
 git clone https://github.com/graft-os/graft.git
@@ -686,10 +703,10 @@ cargo run --release -- self-install</code></pre>
           <div class="qs-card reveal" style="--delay: 70ms">
             <div class="qs-head">
               <span class="qs-step">02</span>
-              <h3>Run ad-hoc tools across distros</h3>
+              <h3 data-i18n="qs.s2Title">Run ad-hoc tools across distros</h3>
               <button type="button" class="copy-mini copy-light" data-copy="graft run debian#jq -- --version
 graft run nix#ripgrep -- --version
-graft run cachyos:v3#fastfetch">Copy</button>
+graft run cachyos:v3#fastfetch" data-i18n="common.copy">Copy</button>
             </div>
             <pre class="code-block compact dark-surface"><code><span class="tok-cm"># Zero-patch ad-hoc execution from any registry</span>
 graft run debian#jq -- --version
@@ -700,10 +717,10 @@ graft run cachyos:v3#fastfetch</code></pre>
           <div class="qs-card reveal" style="--delay: 140ms">
             <div class="qs-head">
               <span class="qs-step">03</span>
-              <h3>Enter a declarative dev shell</h3>
+              <h3 data-i18n="qs.s3Title">Enter a declarative dev shell</h3>
               <button type="button" class="copy-mini copy-light" data-copy="graft init
 graft develop
-graft lock -o graft.lock">Copy</button>
+graft lock -o graft.lock" data-i18n="common.copy">Copy</button>
             </div>
             <pre class="code-block compact dark-surface"><code><span class="tok-cm"># Auto-detect Rust/Python/Node project &amp; lock it</span>
 graft init
@@ -714,11 +731,11 @@ graft lock -o graft.lock</code></pre>
           <div class="qs-card reveal" style="--delay: 210ms">
             <div class="qs-head">
               <span class="qs-step">04</span>
-              <h3>Check, format, audit &amp; inspect</h3>
+              <h3 data-i18n="qs.s4Title">Check, format, audit &amp; inspect</h3>
               <button type="button" class="copy-mini copy-light" data-copy="graft check --format github graft.graft
 graft fmt --check graft.graft
 graft audit graft.lock --min-severity high
-graft tree debian#git --why perl">Copy</button>
+graft tree debian#git --why perl" data-i18n="common.copy">Copy</button>
             </div>
             <pre class="code-block compact dark-surface"><code><span class="tok-cm"># CI diagnostics, CVE auditing &amp; closure inspection</span>
 graft check --format github graft.graft
@@ -738,9 +755,9 @@ graft tree debian#git --why perl</code></pre>
         <div class="cta-banner reveal" id="cta-banner">
           <canvas id="ag-cta-canvas" class="ag-canvas" aria-hidden="true"></canvas>
           <div class="cta-banner-inner">
-            <span class="cta-eyebrow">Open Source · Apache-2.0</span>
-            <h2>Ready to graft every ecosystem?</h2>
-            <p>
+            <span class="cta-eyebrow" data-i18n="cta.eyebrow">Open Source · Apache-2.0</span>
+            <h2 data-i18n="cta.title">Ready to graft every ecosystem?</h2>
+            <p data-i18n="cta.desc">
               Declarative, statically typed, and kernel-immutable—without patching a single upstream ELF.
             </p>
             <div class="cta-banner-actions">
@@ -750,7 +767,7 @@ graft tree debian#git --why perl</code></pre>
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                <span>View on GitHub</span>
+                <span data-i18n="cta.btnRepo">View on GitHub</span>
                 <svg class="btn-arrow" viewBox="0 0 16 16" fill="none" aria-hidden="true">
                   <path d="M4.5 11.5 11.5 4.5M11.5 4.5H5.75M11.5 4.5v5.75" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
                 </svg>
@@ -761,7 +778,7 @@ graft tree debian#git --why perl</code></pre>
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                <span>Language Reference</span>
+                <span data-i18n="cta.btnDocs">Language Reference</span>
               </a>
             </div>
           </div>
@@ -781,30 +798,30 @@ graft tree debian#git --why perl</code></pre>
             <img src="./favicon.svg" alt="" class="brand-icon" width="24" height="24" />
             <span class="brand-name">graft</span>
           </a>
-          <p class="footer-tagline">
+          <p class="footer-tagline" data-i18n-html="footer.tagline">
             Functional package manager in Rust · Self-hosted via <code>graft.graft</code>.
           </p>
         </div>
 
         <div class="footer-columns">
           <div class="footer-col">
-            <h4>Product</h4>
-            <a href="#why">Overview</a>
-            <a href="#registries">Registries</a>
-            <a href="#abi-safety">ABI Safety</a>
-            <a href="#architecture">Architecture</a>
+            <h4 data-i18n="footer.colProduct">Product</h4>
+            <a href="#why" data-i18n="nav.overview">Overview</a>
+            <a href="#registries" data-i18n="nav.registries">Registries</a>
+            <a href="#abi-safety" data-i18n="nav.abi">ABI Safety</a>
+            <a href="#architecture" data-i18n="nav.arch">Architecture</a>
           </div>
           <div class="footer-col">
-            <h4>Developers</h4>
-            <a href="#language">Language</a>
-            <a href="#quickstart">Quick Start</a>
-            <a href="https://github.com/graft-os/graft/blob/main/docs/language.md" target="_blank" rel="noopener noreferrer">Language Docs ↗</a>
-            <a href="https://github.com/graft-os/graft/tree/main/examples" target="_blank" rel="noopener noreferrer">Examples ↗</a>
+            <h4 data-i18n="footer.colDev">Developers</h4>
+            <a href="#language" data-i18n="nav.language">Language</a>
+            <a href="#quickstart" data-i18n="nav.quickstart">Quick Start</a>
+            <a href="https://github.com/graft-os/graft/blob/main/docs/language.md" target="_blank" rel="noopener noreferrer" data-i18n="footer.langDocs">Language Docs ↗</a>
+            <a href="https://github.com/graft-os/graft/tree/main/examples" target="_blank" rel="noopener noreferrer" data-i18n="footer.examples">Examples ↗</a>
           </div>
           <div class="footer-col">
-            <h4>Open Source</h4>
-            <a href="https://github.com/graft-os/graft" target="_blank" rel="noopener noreferrer">GitHub Repository ↗</a>
-            <a href="https://github.com/graft-os/graft/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">Apache-2.0 License ↗</a>
+            <h4 data-i18n="footer.colOss">Open Source</h4>
+            <a href="https://github.com/graft-os/graft" target="_blank" rel="noopener noreferrer" data-i18n="footer.repo">GitHub Repository ↗</a>
+            <a href="https://github.com/graft-os/graft/blob/main/LICENSE" target="_blank" rel="noopener noreferrer" data-i18n="footer.license">Apache-2.0 License ↗</a>
           </div>
         </div>
       </div>
@@ -812,8 +829,8 @@ graft tree debian#git --why perl</code></pre>
       <div class="footer-wordmark" aria-hidden="true">graft</div>
 
       <div class="footer-bottom">
-        <span>© graft-os · Built in Rust</span>
-        <span>Zero-patch FHS · Kernel-immutable CAS</span>
+        <span data-i18n="footer.copy">© graft-os · Built in Rust</span>
+        <span data-i18n="footer.sub">Zero-patch FHS · Kernel-immutable CAS</span>
       </div>
     </div>
   </footer>
