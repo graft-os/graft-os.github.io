@@ -3,12 +3,12 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="A declarative package manager that reuses prebuilt Linux packages. Type-check environments, pin dependencies, and run tools without rewriting binaries.">
-  <meta property="og:title" content="Graft / Reuse the Linux you already have">
-  <meta property="og:description" content="A declarative package manager that reuses prebuilt Linux packages. Type-check environments, pin dependencies, and run tools without rewriting binaries.">
+  <title>Graft | An Arch tool in a Debian shell</title>
+  <meta name="description" content="Graft is a declarative Linux package manager that reuses prebuilt packages. See how an isolated Arch tool can run in a Debian development shell.">
+  <meta property="og:title" content="Graft | An Arch tool in a Debian shell">
+  <meta property="og:description" content="Graft is a declarative Linux package manager that reuses prebuilt packages. See how an isolated Arch tool can run in a Debian development shell.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://graft-os.github.io/">
-  <title>Graft / Reuse the Linux you already have</title>
   <link rel="canonical" href="https://graft-os.github.io/">
   <link rel="alternate" hreflang="en" href="https://graft-os.github.io/">
   <link rel="alternate" hreflang="ko" href="https://graft-os.github.io/ko/">
@@ -16,71 +16,52 @@
   <link rel="stylesheet" href="./styles.css">
   <script src="./app.js" defer></script>
 </head>
-<body id="top" data-copied="Copied" data-copy-failed="Select the command and copy it manually.">
+<body data-copied="Copied" data-copy-failed="Copy unavailable. Select the text to copy it.">
   <a class="skip" href="#main">Skip to content</a>
-  <header class="site-header"><div class="wrap header-grid">
-    <a href="#top" class="brand"><img src="./favicon.svg" alt="" width="25" height="25">graft<span class="brand-suffix">/ FIELD GUIDE</span></a>
-    <nav aria-label="Primary navigation"><a href="#how-it-works">How it works</a><a href="#abi-lab">ABI lab</a><a href="#quickstart">Quick start</a></nav>
-    <div class="head-actions"><a href="./ko/" lang="ko" hreflang="ko">한국어</a><a class="repo" href="https://github.com/graft-os/graft">GitHub ↗</a></div>
+  <header class="header"><div class="wrap header-inner">
+    <a class="brand" href="./"><img src="./favicon.svg" alt="" width="26" height="26">graft</a>
+    <nav aria-label="Primary navigation"><a href="https://github.com/graft-os/graft/blob/main/docs/language.md" class="docs-link">Language reference</a><a href="https://github.com/graft-os/graft">GitHub</a><a class="locale" href="./ko/" lang="ko" hreflang="ko">한국어</a></nav>
   </div></header>
-  <main id="main" tabindex="-1">
-    <section class="wrap hero" aria-labelledby="hero-title">
-      <div class="hero-copy">
-        <p class="kicker"><span aria-hidden="true">●</span> DECLARATIVE PACKAGE MANAGEMENT FOR LINUX</p>
-        <h1 id="hero-title">Reuse the Linux<br><em>you already have.</em></h1>
-        <p class="intro">Graft turns existing Linux packages into repeatable development environments. Declare your tools in a typed <code>.graft</code> file, then run prebuilt binaries without patching them.</p>
-        <div class="actions"><a class="primary" href="#quickstart">Try a recipe <span aria-hidden="true">↓</span></a><a class="text-link" href="https://github.com/graft-os/graft/blob/main/docs/language.md">Language reference ↗</a></div>
-      </div>
-      <figure class="diagram">
-  <div class="plate-header"><span>FIG. 01</span><span>From upstream packages to a local shell</span><span aria-hidden="true">⊕</span></div>
-  <svg viewBox="0 0 560 386" role="img" aria-labelledby="fig-title fig-desc">
-    <title id="fig-title">From upstream packages to a local shell</title><desc id="fig-desc">Debian packages form the base environment. A separate Arch tool joins the same workflow through isolation.</desc>
-    <defs><pattern id="paper-dot" width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="#65745d" opacity=".26"/></pattern><marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M1 1 6 4 1 7" fill="none" stroke="#9ea98b" stroke-width="1.2"/></marker></defs>
-    <rect width="560" height="386" fill="url(#paper-dot)"/>
-    <g font-family="ui-monospace,monospace" text-anchor="middle">
-      <text x="280" y="37" class="fig-meta">UPSTREAM PACKAGES</text>
-      <path d="M150 117v28h65v33m195-61v28h-65v33M280 271v40" stroke="#9ea98b" fill="none" stroke-width="1.5" marker-end="url(#arrow)"/>
-      <rect x="78" y="60" width="144" height="57" rx="4" fill="#e4e7c9"/><rect x="338" y="60" width="144" height="57" rx="4" fill="#e9af7e"/>
-      <text x="150" y="85" fill="#17271d" font-size="18" font-weight="bold">Debian</text><text x="150" y="104" fill="#3d4b37" font-size="12">bash · mawk</text>
-      <text x="410" y="85" fill="#17271d" font-size="18" font-weight="bold">Arch</text><text x="410" y="104" fill="#583923" font-size="12">jq</text>
-      <rect x="86" y="180" width="388" height="91" rx="5" fill="#27382b" stroke="#78886a"/>
-      <text x="280" y="204" class="fig-meta">GRAFT ENVIRONMENT</text>
-      <rect x="107" y="220" width="206" height="32" rx="3" fill="#3c503a"/><rect x="324" y="220" width="130" height="32" rx="3" fill="#553f2e"/>
-      <text x="210" y="241" fill="#f1f2d7" font-size="14">compose</text><text x="389" y="241" fill="#ffe0c6" font-size="14">isolate</text>
-      <rect x="176" y="314" width="208" height="42" rx="4" fill="#c8d6af"/>
-      <text x="280" y="340" fill="#17271d" font-size="14" font-weight="bold">YOUR SHELL ↗</text>
-    </g>
-  </svg>
-  <figcaption>One shell. Explicit boundaries.</figcaption>
-</figure>
+  <main id="main" tabindex="-1" class="wrap">
+    <section class="intro" aria-labelledby="title">
+      <h1 id="title">An Arch tool in a Debian shell.</h1>
+      <p>Graft is a declarative Linux package manager. Reuse prebuilt packages, and keep tools from different distros in their own runtime environments.</p>
     </section>
-    <div class="wrap registry"><span>PACKAGE SOURCES</span><ul><li>Debian</li><li>Ubuntu</li><li>Arch</li><li>CachyOS</li><li>Alpine</li><li>Nix</li></ul></div>
-    <section class="wrap section" id="how-it-works" aria-labelledby="flow-title">
-      <div class="section-title"><p class="kicker">01 / How it works</p><h2 id="flow-title">From recipe to shell.</h2><p>Your configuration describes the environment. Graft resolves how to assemble it.</p></div>
-      <ol class="steps"><li><span class="step-no">01</span><h3>Declare</h3><p>Write a <code>.graft</code> recipe. The type checker catches incompatible package domains in a single environment.</p></li><li><span class="step-no">02</span><h3>Resolve & pin</h3><p>Resolve packages from upstream registries and record the selection in <code>graft.lock</code>.</p></li><li><span class="step-no">03</span><h3>Run</h3><p>Reuse files from the content-addressed store in an FHS environment. No binary rewriting in this path.</p></li></ol>
-    </section>
-    <section class="lab" id="abi-lab" aria-labelledby="lab-title">
-      <div class="wrap lab-grid">
-        <div class="section-title"><p class="kicker">02 / ABI lab</p><h2 id="lab-title">Two distros. One workflow.</h2><p>Try combining Debian’s <code>bash</code> with Arch’s <code>jq</code>. Graft distinguishes sharing a runtime from invoking an isolated tool.</p><a class="text-link" href="https://github.com/graft-os/graft/blob/main/examples/cross_distro.graft">Open the complete source example ↗</a></div>
-        <div class="lab-card" data-lab>
-          <div class="lab-tabs" data-lab-tabs role="group" hidden aria-label="Choose how Arch jq is added"><button type="button" data-select="0" aria-controls="outcome-0">Same runtime</button><button type="button" data-select="1" aria-controls="outcome-1">Isolated tool</button></div>
-          <article class="outcome" id="outcome-0" data-outcome="0"><p class="verdict reject">× Rejected by the type rule</p><pre><code>let broken = compose [ debian.bash, arch.jq ]</code></pre><p>Debian and Arch belong to different ABI domains. One compose call cannot mix their packages.</p></article><article class="outcome" id="outcome-1" data-outcome="1"><p class="verdict pass">✓ Accepted by the type rule</p><pre><code>let default = shell {
+    <section class="workspace" aria-label="cross_distro.graft">
+      <figure class="recipe" data-copy-block>
+        <div class="filebar"><span>examples/cross_distro.graft</span><button type="button" data-copy aria-label="Copy: cross_distro.graft" hidden>Copy</button></div>
+        <pre tabindex="0"><code>import debian from registry.debian { release = &quot;trixie&quot;, arch = &quot;x86_64&quot; }
+import arch   from registry.arch   { release = &quot;latest&quot;, arch = &quot;x86_64&quot; }
+
+let default = shell {
   env = compose debian.{ bash, coreutils, mawk },
-  tools = [ isolate arch.jq ],
-}</code></pre><p>Debian forms the base. Isolate wraps Arch jq as a separate app your shell can invoke.</p></article>
-          <p class="lab-note">Illustrates Graft’s type rule. No commands run in your browser.</p>
-        </div>
+
+  tools = [
+<mark>    isolate arch.jq,</mark>
+  ],
+}</code></pre>
+        <figcaption><span>Example with comments and the demo environment variable omitted.</span><a href="https://github.com/graft-os/graft/blob/main/examples/cross_distro.graft">View full example</a></figcaption>
+      </figure>
+      <div class="annotation">
+        <h2>Why isolate?</h2>
+        <p><code>env</code><br>Debian provides the shell and its base tools.</p>
+        <p><code>tools</code><br>Arch provides jq. Graft exposes it as a separate app, so it doesn’t share the Debian package environment.</p>
+        <a class="cta" href="#quickstart">Try it on Linux</a>
       </div>
     </section>
-    <section class="wrap section quick" id="quickstart" aria-labelledby="quick-title">
-      <div class="section-title"><p class="kicker">03 / Quick start</p><h2 id="quick-title">Start with a check.</h2><p>On x86-64 Linux, use Git and Rust 1.85 or later. Cargo may download build dependencies. The check does not fetch distro packages or install Graft.</p></div>
-      <ol class="commands"><li><span class="step-no">01</span><div><h3>Check the example</h3><p>Clone the repository and verify the included recipe.</p></div><div class="command"><div class="command-head"><span>Command / 1</span><button type="button" data-copy aria-label="Copy: Check the example" hidden>Copy</button></div><pre tabindex="0"><code>git clone https://github.com/graft-os/graft.git
+    <details id="abi-lab" class="compare">
+      <summary>What if I remove the isolation?</summary>
+      <pre tabindex="0"><code>compose [ debian.bash, arch.jq ]</code></pre>
+      <p>Graft rejects this at type-check time: the two packages belong to different ABI domains.</p>
+    </details>
+    <section class="quick" id="quickstart" aria-labelledby="start-title">
+      <h2 id="start-title">Try it on Linux</h2>
+      <ol><li><div><h3>Check the recipe</h3><p>On x86-64 Linux with Git and Rust 1.85 or newer, clone the project and run the type checker. Cargo may fetch build dependencies; the check itself doesn’t download distro packages.</p></div><div class="shell" data-copy-block><div class="filebar"><span>Terminal</span><button type="button" data-copy aria-label="Copy: Check the recipe" hidden>Copy</button></div><pre tabindex="0"><code>git clone https://github.com/graft-os/graft.git
 cd graft
-cargo run --locked -- check examples/devshell.graft</code></pre></div></li><li><span class="step-no">02</span><div><h3>Run a tool</h3><p>Try Debian’s jq. This step can fetch distro packages.</p></div><div class="command"><div class="command-head"><span>Command / 2</span><button type="button" data-copy aria-label="Copy: Run a tool" hidden>Copy</button></div><pre tabindex="0"><code>cargo run --locked -- run 'debian#jq' -- --version</code></pre></div></li><li><span class="step-no">03</span><div><h3>Enter a shell</h3><p>Load the environment from the same example. Type <code>exit</code> to leave.</p></div><div class="command"><div class="command-head"><span>Command / 3</span><button type="button" data-copy aria-label="Copy: Enter a shell" hidden>Copy</button></div><pre tabindex="0"><code>cargo run --locked -- develop examples/devshell.graft</code></pre></div></li></ol>
-      <div class="closing"><a class="text-link" href="https://github.com/graft-os/graft/tree/main/examples">Browse all examples ↗</a><p>Graft is a package manager, not a Linux installer.</p></div>
+cargo run --locked -- check examples/cross_distro.graft</code></pre></div></li><li><div><h3>Run Arch’s jq</h3><p>From the same checkout, open the Debian environment just long enough to ask jq for its version. The first run may download packages.</p></div><div class="shell" data-copy-block><div class="filebar"><span>Terminal</span><button type="button" data-copy aria-label="Copy: Run Arch’s jq" hidden>Copy</button></div><pre tabindex="0"><code>cargo run --locked -- develop examples/cross_distro.graft -c sh -c 'jq --version'</code></pre></div></li></ol>
     </section>
   </main>
-  <footer><div class="wrap foot-grid"><div><a href="#top" class="brand">graft</a><p>Open source · Apache-2.0</p></div><nav aria-label="Project links"><a href="https://github.com/graft-os/graft/blob/main/docs/language.md">Language reference</a><a href="https://github.com/graft-os/graft">GitHub ↗</a><a href="#top">Back to top ↑</a></nav></div></footer>
+  <footer class="wrap"><span>Open source under Apache-2.0</span><a href="https://github.com/graft-os/graft/blob/main/docs/language.md">Language reference</a><a href="https://github.com/graft-os/graft/tree/main/examples">More examples</a></footer>
   <div class="toast" role="status" aria-live="polite"></div>
 </body>
 </html>

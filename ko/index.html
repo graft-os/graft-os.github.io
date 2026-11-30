@@ -3,12 +3,12 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="배포판 패키지를 다시 빌드하거나 수정하지 않고 재사용하는 선언형 Linux 패키지 관리자 Graft.">
-  <meta property="og:title" content="Graft / 이미 있는 Linux를 그대로">
-  <meta property="og:description" content="배포판 패키지를 다시 빌드하거나 수정하지 않고 재사용하는 선언형 Linux 패키지 관리자 Graft.">
+  <title>Graft | Debian 셸에서 Arch의 jq 쓰기</title>
+  <meta name="description" content="미리 빌드된 패키지를 재사용하는 선언형 Linux 패키지 관리자 Graft. Debian 셸에서 Arch 도구를 분리해 실행하는 예제로 시작하세요.">
+  <meta property="og:title" content="Graft | Debian 셸에서 Arch의 jq 쓰기">
+  <meta property="og:description" content="미리 빌드된 패키지를 재사용하는 선언형 Linux 패키지 관리자 Graft. Debian 셸에서 Arch 도구를 분리해 실행하는 예제로 시작하세요.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://graft-os.github.io/ko/">
-  <title>Graft / 이미 있는 Linux를 그대로</title>
   <link rel="canonical" href="https://graft-os.github.io/ko/">
   <link rel="alternate" hreflang="en" href="https://graft-os.github.io/">
   <link rel="alternate" hreflang="ko" href="https://graft-os.github.io/ko/">
@@ -16,71 +16,52 @@
   <link rel="stylesheet" href="../styles.css">
   <script src="../app.js" defer></script>
 </head>
-<body id="top" data-copied="복사했어요" data-copy-failed="명령을 직접 선택해 복사해 주세요.">
+<body data-copied="복사했어요" data-copy-failed="복사하지 못했어요. 텍스트를 선택해 직접 복사해 주세요.">
   <a class="skip" href="#main">본문으로 건너뛰기</a>
-  <header class="site-header"><div class="wrap header-grid">
-    <a href="#top" class="brand"><img src="../favicon.svg" alt="" width="25" height="25">graft<span class="brand-suffix">/ 사용 가이드</span></a>
-    <nav aria-label="주요 메뉴"><a href="#how-it-works">작동 방식</a><a href="#abi-lab">ABI 실험실</a><a href="#quickstart">빠른 시작</a></nav>
-    <div class="head-actions"><a href="../" lang="en" hreflang="en">English</a><a class="repo" href="https://github.com/graft-os/graft">GitHub ↗</a></div>
+  <header class="header"><div class="wrap header-inner">
+    <a class="brand" href="../"><img src="../favicon.svg" alt="" width="26" height="26">graft</a>
+    <nav aria-label="주요 메뉴"><a href="https://github.com/graft-os/graft/blob/main/docs/language.md" class="docs-link">언어 레퍼런스</a><a href="https://github.com/graft-os/graft">GitHub</a><a class="locale" href="../" lang="en" hreflang="en">English</a></nav>
   </div></header>
-  <main id="main" tabindex="-1">
-    <section class="wrap hero" aria-labelledby="hero-title">
-      <div class="hero-copy">
-        <p class="kicker"><span aria-hidden="true">●</span> LINUX를 위한 선언형 패키지 관리</p>
-        <h1 id="hero-title">이미 있는 Linux를<br><em>그대로 쓰세요.</em></h1>
-        <p class="intro">Graft는 배포판이 빌드한 패키지를 재현 가능한 개발 환경으로 묶어요. 필요한 도구를 타입이 있는 <code>.graft</code> 파일에 적고, 바이너리를 수정하지 않고 실행할 수 있어요.</p>
-        <div class="actions"><a class="primary" href="#quickstart">예제 시작하기 <span aria-hidden="true">↓</span></a><a class="text-link" href="https://github.com/graft-os/graft/blob/main/docs/language.md">언어 레퍼런스 ↗</a></div>
-      </div>
-      <figure class="diagram">
-  <div class="plate-header"><span>그림 01</span><span>패키지 저장소에서 내 셸까지</span><span aria-hidden="true">⊕</span></div>
-  <svg viewBox="0 0 560 386" role="img" aria-labelledby="fig-title fig-desc">
-    <title id="fig-title">패키지 저장소에서 내 셸까지</title><desc id="fig-desc">Debian 패키지로 기본 환경을 만들고, Arch 도구는 실행 환경을 분리한 채 같은 셸에서 써요.</desc>
-    <defs><pattern id="paper-dot" width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="#65745d" opacity=".26"/></pattern><marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M1 1 6 4 1 7" fill="none" stroke="#9ea98b" stroke-width="1.2"/></marker></defs>
-    <rect width="560" height="386" fill="url(#paper-dot)"/>
-    <g font-family="ui-monospace,monospace" text-anchor="middle">
-      <text x="280" y="37" class="fig-meta">배포판 패키지</text>
-      <path d="M150 117v28h65v33m195-61v28h-65v33M280 271v40" stroke="#9ea98b" fill="none" stroke-width="1.5" marker-end="url(#arrow)"/>
-      <rect x="78" y="60" width="144" height="57" rx="4" fill="#e4e7c9"/><rect x="338" y="60" width="144" height="57" rx="4" fill="#e9af7e"/>
-      <text x="150" y="85" fill="#17271d" font-size="18" font-weight="bold">Debian</text><text x="150" y="104" fill="#3d4b37" font-size="12">bash · mawk</text>
-      <text x="410" y="85" fill="#17271d" font-size="18" font-weight="bold">Arch</text><text x="410" y="104" fill="#583923" font-size="12">jq</text>
-      <rect x="86" y="180" width="388" height="91" rx="5" fill="#27382b" stroke="#78886a"/>
-      <text x="280" y="204" class="fig-meta">GRAFT 환경</text>
-      <rect x="107" y="220" width="206" height="32" rx="3" fill="#3c503a"/><rect x="324" y="220" width="130" height="32" rx="3" fill="#553f2e"/>
-      <text x="210" y="241" fill="#f1f2d7" font-size="14">compose</text><text x="389" y="241" fill="#ffe0c6" font-size="14">isolate</text>
-      <rect x="176" y="314" width="208" height="42" rx="4" fill="#c8d6af"/>
-      <text x="280" y="340" fill="#17271d" font-size="14" font-weight="bold">내 셸 ↗</text>
-    </g>
-  </svg>
-  <figcaption>셸은 하나. 실행 환경은 분리.</figcaption>
-</figure>
+  <main id="main" tabindex="-1" class="wrap">
+    <section class="intro" aria-labelledby="title">
+      <h1 id="title">Debian 셸에서 Arch의 jq 쓰기</h1>
+      <p>Graft는 선언형 Linux 패키지 관리자예요. 배포판이 빌드한 패키지를 재사용하고, 다른 배포판의 도구는 각자의 실행 환경에서 돌릴 수 있어요.</p>
     </section>
-    <div class="wrap registry"><span>패키지 출처</span><ul><li>Debian</li><li>Ubuntu</li><li>Arch</li><li>CachyOS</li><li>Alpine</li><li>Nix</li></ul></div>
-    <section class="wrap section" id="how-it-works" aria-labelledby="flow-title">
-      <div class="section-title"><p class="kicker">01 / 작동 방식</p><h2 id="flow-title">설정 파일에서 셸까지.</h2><p>어떤 환경이 필요한지 적으면 Graft가 그 환경을 구성해요.</p></div>
-      <ol class="steps"><li><span class="step-no">01</span><h3>선언하기</h3><p><code>.graft</code> 파일에 필요한 도구를 적어요. 한 환경에서 섞으면 안 되는 패키지는 타입 검사에서 걸러져요.</p></li><li><span class="step-no">02</span><h3>의존성 고정하기</h3><p>배포판 저장소에서 패키지를 고르고, 선택한 버전을 <code>graft.lock</code>에 기록해요.</p></li><li><span class="step-no">03</span><h3>실행하기</h3><p>콘텐츠 주소 기반 저장소의 파일을 FHS 환경에서 재사용해요. 이 과정에서 바이너리를 수정하지 않아요.</p></li></ol>
-    </section>
-    <section class="lab" id="abi-lab" aria-labelledby="lab-title">
-      <div class="wrap lab-grid">
-        <div class="section-title"><p class="kicker">02 / ABI 실험실</p><h2 id="lab-title">배포판은 둘, 작업 흐름은 하나.</h2><p>Debian의 <code>bash</code>와 Arch의 <code>jq</code>를 함께 써보세요. 한 실행 환경에 넣는 것과 도구를 별도 환경에서 실행하는 건 달라요.</p><a class="text-link" href="https://github.com/graft-os/graft/blob/main/examples/cross_distro.graft">전체 예제 소스 보기 ↗</a></div>
-        <div class="lab-card" data-lab>
-          <div class="lab-tabs" data-lab-tabs role="group" hidden aria-label="Arch jq를 추가하는 방식 선택"><button type="button" data-select="0" aria-controls="outcome-0">같은 실행 환경</button><button type="button" data-select="1" aria-controls="outcome-1">도구를 분리</button></div>
-          <article class="outcome" id="outcome-0" data-outcome="0"><p class="verdict reject">× 타입 규칙에 맞지 않아요</p><pre><code>let broken = compose [ debian.bash, arch.jq ]</code></pre><p>Debian과 Arch의 ABI 도메인이 달라서 두 패키지를 한 compose 호출에 넣을 수 없어요.</p></article><article class="outcome" id="outcome-1" data-outcome="1"><p class="verdict pass">✓ 타입 규칙에 맞아요</p><pre><code>let default = shell {
+    <section class="workspace" aria-label="cross_distro.graft">
+      <figure class="recipe" data-copy-block>
+        <div class="filebar"><span>examples/cross_distro.graft</span><button type="button" data-copy aria-label="복사: cross_distro.graft" hidden>복사</button></div>
+        <pre tabindex="0"><code>import debian from registry.debian { release = &quot;trixie&quot;, arch = &quot;x86_64&quot; }
+import arch   from registry.arch   { release = &quot;latest&quot;, arch = &quot;x86_64&quot; }
+
+let default = shell {
   env = compose debian.{ bash, coreutils, mawk },
-  tools = [ isolate arch.jq ],
-}</code></pre><p>Debian이 기본 환경을 만들어요. isolate는 Arch jq를 셸에서 호출할 수 있는 별도 앱으로 감싸요.</p></article>
-          <p class="lab-note">Graft의 타입 규칙을 보여주는 예시예요. 브라우저에서 명령을 실행하지는 않아요.</p>
-        </div>
+
+  tools = [
+<mark>    isolate arch.jq,</mark>
+  ],
+}</code></pre>
+        <figcaption><span>원본 예제에서 주석과 예제용 환경 변수만 뺐어요.</span><a href="https://github.com/graft-os/graft/blob/main/examples/cross_distro.graft">전체 예제 보기</a></figcaption>
+      </figure>
+      <div class="annotation">
+        <h2>왜 isolate가 필요할까요?</h2>
+        <p><code>env</code><br>셸과 기본 도구는 Debian 패키지로 구성해요.</p>
+        <p><code>tools</code><br>jq는 Arch에서 가져와 별도 앱으로 실행해요. 그래서 Debian 패키지와 실행 환경을 공유하지 않아요.</p>
+        <a class="cta" href="#quickstart">Linux에서 따라 하기</a>
       </div>
     </section>
-    <section class="wrap section quick" id="quickstart" aria-labelledby="quick-title">
-      <div class="section-title"><p class="kicker">03 / 빠른 시작</p><h2 id="quick-title">설치보다 검사부터.</h2><p>x86-64 Linux에서 Git과 Rust 1.85 이상이 필요해요. Cargo가 빌드 의존성을 내려받을 수 있지만, 검사 자체는 배포판 패키지를 받거나 Graft를 설치하지 않아요.</p></div>
-      <ol class="commands"><li><span class="step-no">01</span><div><h3>예제 검사</h3><p>저장소를 받아서 포함된 설정을 검사해요.</p></div><div class="command"><div class="command-head"><span>명령 / 1</span><button type="button" data-copy aria-label="복사: 예제 검사" hidden>복사</button></div><pre tabindex="0"><code>git clone https://github.com/graft-os/graft.git
+    <details id="abi-lab" class="compare">
+      <summary>분리하지 않고 한 환경에 넣으면?</summary>
+      <pre tabindex="0"><code>compose [ debian.bash, arch.jq ]</code></pre>
+      <p>두 패키지의 ABI 도메인이 달라서 Graft가 타입 검사에서 거부해요.</p>
+    </details>
+    <section class="quick" id="quickstart" aria-labelledby="start-title">
+      <h2 id="start-title">Linux에서 따라 하기</h2>
+      <ol><li><div><h3>설정 검사하기</h3><p>Git과 Rust 1.85 이상이 설치된 x86-64 Linux에서 시작하세요. Cargo가 빌드 의존성을 받을 수 있지만, 타입 검사 자체는 배포판 패키지를 내려받지 않아요.</p></div><div class="shell" data-copy-block><div class="filebar"><span>터미널</span><button type="button" data-copy aria-label="복사: 설정 검사하기" hidden>복사</button></div><pre tabindex="0"><code>git clone https://github.com/graft-os/graft.git
 cd graft
-cargo run --locked -- check examples/devshell.graft</code></pre></div></li><li><span class="step-no">02</span><div><h3>도구 실행</h3><p>Debian의 jq를 실행해요. 이 단계에서는 배포판 패키지를 내려받을 수 있어요.</p></div><div class="command"><div class="command-head"><span>명령 / 2</span><button type="button" data-copy aria-label="복사: 도구 실행" hidden>복사</button></div><pre tabindex="0"><code>cargo run --locked -- run 'debian#jq' -- --version</code></pre></div></li><li><span class="step-no">03</span><div><h3>개발 셸 열기</h3><p>같은 예제에 정의된 환경을 불러와요. 돌아오려면 <code>exit</code>를 입력하세요.</p></div><div class="command"><div class="command-head"><span>명령 / 3</span><button type="button" data-copy aria-label="복사: 개발 셸 열기" hidden>복사</button></div><pre tabindex="0"><code>cargo run --locked -- develop examples/devshell.graft</code></pre></div></li></ol>
-      <div class="closing"><a class="text-link" href="https://github.com/graft-os/graft/tree/main/examples">예제 더 보기 ↗</a><p>Graft는 패키지 관리자예요. Linux 설치 프로그램은 아니에요.</p></div>
+cargo run --locked -- check examples/cross_distro.graft</code></pre></div></li><li><div><h3>Arch의 jq 실행하기</h3><p>같은 폴더에서 Debian 환경을 열어 jq의 버전을 확인해요. 처음 실행할 때는 필요한 패키지를 내려받을 수 있어요.</p></div><div class="shell" data-copy-block><div class="filebar"><span>터미널</span><button type="button" data-copy aria-label="복사: Arch의 jq 실행하기" hidden>복사</button></div><pre tabindex="0"><code>cargo run --locked -- develop examples/cross_distro.graft -c sh -c 'jq --version'</code></pre></div></li></ol>
     </section>
   </main>
-  <footer><div class="wrap foot-grid"><div><a href="#top" class="brand">graft</a><p>오픈 소스 · Apache-2.0</p></div><nav aria-label="프로젝트 링크"><a href="https://github.com/graft-os/graft/blob/main/docs/language.md">언어 레퍼런스</a><a href="https://github.com/graft-os/graft">GitHub ↗</a><a href="#top">맨 위로 ↑</a></nav></div></footer>
+  <footer class="wrap"><span>Apache-2.0 오픈 소스</span><a href="https://github.com/graft-os/graft/blob/main/docs/language.md">언어 레퍼런스</a><a href="https://github.com/graft-os/graft/tree/main/examples">다른 예제</a></footer>
   <div class="toast" role="status" aria-live="polite"></div>
 </body>
 </html>

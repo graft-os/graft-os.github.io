@@ -1,11 +1,10 @@
 # Graft website
 
-Static, bilingual GitHub Pages site for the [Graft package manager](https://github.com/graft-os/graft).
+Bilingual GitHub Pages site for the [Graft package manager](https://github.com/graft-os/graft).
 
-- `index.html`: English homepage
-- `ko/index.html`: Korean homepage
-- `styles.css`, `app.js`: shared layout and progressive enhancements
+- `index.html`: English
+- `ko/index.html`: Korean
+- `styles.css` and `app.js`: shared styles and copy controls
 
-No build step. Preview from the repository root with `python3 -m http.server 8000`.
-Keep the two locales' examples, navigation targets and command snippets in sync.
-The ABI lab is an illustration of the type rule, not an in-browser Graft runtime.
+No build step. Run `python3 -m http.server 8000` in the repo to preview.
+The homepage shows a shortened version of Graft’s `examples/cross_distro.graft`. Both locales should show the same recipe and commands.
