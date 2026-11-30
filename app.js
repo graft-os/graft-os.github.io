@@ -27,7 +27,6 @@
     return source
       .split("\n")
       .map((line) => {
-        // Split inline comments starting with --
         let codePart = line;
         let commentPart = "";
         let inStr = false;
@@ -84,7 +83,7 @@
   }
 
   /* ==========================================================================
-     Interactive Data (Grounded in ../graft README, docs & examples)
+     Interactive Data (Grounded in graft README, docs & examples)
      ========================================================================== */
 
   const HERO_EXAMPLES = {
@@ -590,7 +589,7 @@ let labels = ports
   }
 
   /* ==========================================================================
-     Interactive Widgets Initialization
+     Interactive Widgets
      ========================================================================== */
 
   function initHeroWorkbench() {
@@ -600,6 +599,8 @@ let labels = ports
     const copyBtn = document.getElementById("hero-copy-btn");
     const replayBtn = document.getElementById("run-sim-btn");
     const tabs = document.querySelectorAll(".workbench-tabs .tab-btn");
+
+    if (!codeEl || !cmdEl || !outEl) return;
 
     let currentKey = "cross-distro";
     let lineTimers = [];
@@ -638,13 +639,17 @@ let labels = ports
       btn.addEventListener("click", () => selectExample(btn.dataset.example, true));
     });
 
-    replayBtn.addEventListener("click", () => {
-      renderTerminal(HERO_EXAMPLES[currentKey].output, true);
-    });
+    if (replayBtn) {
+      replayBtn.addEventListener("click", () => {
+        renderTerminal(HERO_EXAMPLES[currentKey].output, true);
+      });
+    }
 
-    copyBtn.addEventListener("click", () => {
-      copyText(HERO_EXAMPLES[currentKey].code);
-    });
+    if (copyBtn) {
+      copyBtn.addEventListener("click", () => {
+        copyText(HERO_EXAMPLES[currentKey].code);
+      });
+    }
 
     selectExample("cross-distro", false);
   }
@@ -658,6 +663,8 @@ let labels = ports
     const codeEl = document.getElementById("reg-detail-code");
     const cliEl = document.getElementById("reg-detail-cli");
     const copyCliBtn = document.getElementById("reg-copy-cli");
+
+    if (!providerEl || !codeEl) return;
 
     let currentCli = "";
 
@@ -682,7 +689,22 @@ let labels = ports
       c.addEventListener("click", () => selectRegistry(c.dataset.registry));
     });
 
-    copyCliBtn.addEventListener("click", () => copyText(currentCli));
+    if (copyCliBtn) {
+      copyCliBtn.addEventListener("click", () => copyText(currentCli));
+    }
+
+    // Wire floating ecosystem orbs to jump smoothly to #registries and activate the tab
+    document.querySelectorAll("[data-jump-registry]").forEach((orb) => {
+      orb.addEventListener("click", () => {
+        const key = orb.dataset.jumpRegistry;
+        selectRegistry(key);
+        const target = document.getElementById("registries");
+        if (target) {
+          target.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+      });
+    });
+
     selectRegistry("debian");
   }
 
@@ -695,6 +717,8 @@ let labels = ports
     const badgeEl = document.getElementById("abi-diag-badge");
     const codeEl = document.getElementById("abi-code");
     const diagEl = document.getElementById("abi-diag");
+
+    if (!btnBroken || !btnSafe) return;
 
     function setMode(mode) {
       const data = ABI_MODES[mode];
@@ -726,6 +750,8 @@ let labels = ports
     const bulletsEl = document.getElementById("stage-bullets");
     const artifactEl = document.getElementById("stage-artifact");
 
+    if (!steps.length || !tagEl) return;
+
     function selectStage(idx) {
       const stage = PIPELINE_STAGES[idx];
       if (!stage) return;
@@ -747,6 +773,8 @@ let labels = ports
     const tabs = document.querySelectorAll(".lang-tab");
     const panel = document.getElementById("lang-panel");
 
+    if (!tabs.length || !panel) return;
+
     function selectTab(key) {
       const render = LANG_TABS[key];
       if (!render) return;
@@ -762,10 +790,19 @@ let labels = ports
     selectTab("types");
   }
 
-  function initCopyButtonsAndMobileNav() {
+  function initCopyAndNav() {
     document.querySelectorAll("[data-copy]").forEach((btn) => {
       btn.addEventListener("click", () => copyText(btn.dataset.copy));
     });
+
+    const header = document.getElementById("top");
+    if (header) {
+      const onScroll = () => {
+        header.classList.toggle("is-scrolled", window.scrollY > 12);
+      };
+      window.addEventListener("scroll", onScroll, { passive: true });
+      onScroll();
+    }
 
     const menuBtn = document.getElementById("mobile-menu-btn");
     const mobileNav = document.getElementById("mobile-nav");
@@ -785,7 +822,58 @@ let labels = ports
   }
 
   /* ==========================================================================
-     Theme Manager (Light / Dark with System Sync & Persistence)
+     Scroll Reveals & Subtle Showcase Stage Scale-In
+     ========================================================================== */
+
+  function initScrollChoreography() {
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const reveals = document.querySelectorAll(".reveal");
+
+    if (reducedMotion || !("IntersectionObserver" in window)) {
+      reveals.forEach((el) => el.classList.add("is-visible"));
+      return;
+    }
+
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("is-visible");
+            io.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.12, rootMargin: "0px 0px -40px 0px" }
+    );
+
+    reveals.forEach((el) => io.observe(el));
+
+    // Gentle scroll-linked scale expansion on the hero dark showcase frame
+    const stage = document.getElementById("showcase-stage");
+    if (stage) {
+      let ticking = false;
+      const updateStage = () => {
+        ticking = false;
+        const rect = stage.getBoundingClientRect();
+        const vh = window.innerHeight || 800;
+        const progress = Math.max(0, Math.min(1, (vh - rect.top) / (vh * 0.65)));
+        const scale = 0.968 + progress * 0.032;
+        stage.style.transform = `scale(${scale.toFixed(4)})`;
+      };
+      const scheduleStage = () => {
+        if (!ticking) {
+          ticking = true;
+          requestAnimationFrame(updateStage);
+        }
+      };
+      window.addEventListener("scroll", scheduleStage, { passive: true });
+      window.addEventListener("resize", scheduleStage, { passive: true });
+      updateStage();
+    }
+  }
+
+  /* ==========================================================================
+     Theme Manager (Light Default like antigravity.google + Dark Toggle)
      ========================================================================== */
 
   function getActiveTheme() {
@@ -794,7 +882,6 @@ let labels = ports
 
   function initTheme() {
     const toggleBtn = document.getElementById("theme-toggle");
-    const media = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
     let transitionTimer = null;
 
     function syncButton(theme) {
@@ -803,7 +890,6 @@ let labels = ports
       toggleBtn.setAttribute("aria-pressed", String(isDark));
       toggleBtn.setAttribute("aria-label", isDark ? "Switch to light mode" : "Switch to dark mode");
       toggleBtn.setAttribute("title", isDark ? "Switch to light mode" : "Switch to dark mode");
-      toggleBtn.setAttribute("data-cursor", isDark ? "LIGHT" : "DARK");
     }
 
     function applyTheme(theme, { persist = false, animate = false, announce = false } = {}) {
@@ -840,880 +926,451 @@ let labels = ports
         applyTheme(next, { persist: true, animate: true, announce: true });
       });
     }
-
-    if (media && typeof media.addEventListener === "function") {
-      media.addEventListener("change", (e) => {
-        try {
-          if (localStorage.getItem("graft-theme")) return;
-        } catch {
-          // Ignore storage restrictions
-        }
-        applyTheme(e.matches ? "dark" : "light", { persist: false, animate: true });
-      });
-    }
   }
 
   /* ==========================================================================
-     Mouse-Following Effects Suite:
-     1. Zero-lag dot + dt-normalized spring-damper reticle with orbital ticks
-     2. Adaptive tinting (distro colors, semantic states, code text-mode fade)
-     3. Theme-aware Graft Node-Graph Canvas + curved filaments + siphon packets
-     4. Smooth quadratic comet ribbon + node-repelling click shockwaves
-     5. Spring-smoothed magnetic CTAs + scroll-aware card spotlights
+     Antigravity Signature Particle Ring & Micro-Dash Field
+     Inspired directly by antigravity.google's floating orbital dashes & halo
      ========================================================================== */
 
-  function hexToRgbTuple(hex) {
-    if (!hex) return null;
-    const cleaned = hex.trim().replace("#", "");
-    if (!/^[0-9a-fA-F]{6}$/.test(cleaned)) return null;
-    const r = parseInt(cleaned.slice(0, 2), 16);
-    const g = parseInt(cleaned.slice(2, 4), 16);
-    const b = parseInt(cleaned.slice(4, 6), 16);
-    return `${r}, ${g}, ${b}`;
-  }
+  const LIGHT_COLORS = [
+    "66, 133, 244",  // Google / Cobalt Blue
+    "66, 133, 244",  // Weighted blue
+    "99, 102, 241",  // Indigo
+    "234, 67, 53",   // Debian / Google Rose
+    "245, 158, 11",  // Amber
+    "52, 168, 83",   // Emerald
+    "6, 182, 212",   // Arch / Cachy Cyan
+  ];
 
-  function initMouseEffects() {
-    const canvas = document.getElementById("graft-canvas");
-    const ctx = canvas ? canvas.getContext("2d") : null;
-    const ambient = document.getElementById("cursor-ambient");
-    const ring = document.getElementById("cursor-ring");
-    const dot = document.getElementById("cursor-dot");
-    const labelEl = document.getElementById("cursor-label");
-    const fxToggle = document.getElementById("fx-toggle");
+  const DARK_COLORS = [
+    "96, 165, 250",  // Luminous Blue
+    "129, 140, 248", // Indigo
+    "251, 113, 133", // Rose
+    "251, 191, 36",  // Amber
+    "52, 211, 153",  // Emerald
+    "56, 189, 248",  // Cyan
+  ];
 
-    const finePointer = window.matchMedia("(pointer: fine)").matches;
-    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  class AntigravityField {
+    constructor(canvas, container, { forceDark = false, density = 1, clearCenter = true } = {}) {
+      this.canvas = canvas;
+      this.ctx = canvas.getContext("2d");
+      this.container = container;
+      this.forceDark = forceDark;
+      this.density = density;
+      this.clearCenter = clearCenter;
 
-    if (finePointer) {
-      document.body.classList.add("has-fine-pointer");
+      this.width = 0;
+      this.height = 0;
+      this.dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+      this.particles = [];
+      this.pulses = [];
+      this.pointer = {
+        x: 0,
+        y: 0,
+        sx: 0,
+        sy: 0,
+        active: false,
+        strength: 0,
+      };
+
+      this.visible = true;
+      this.enabled = true;
+      this.rafId = null;
+      this.lastTime = performance.now();
+      this.time = 0;
+
+      this.bindEvents();
+      this.resize();
     }
 
-    let fxEnabled = !reducedMotion;
+    isDarkMode() {
+      return this.forceDark || getActiveTheme() === "dark";
+    }
+
+    getPalette() {
+      return this.isDarkMode() ? DARK_COLORS : LIGHT_COLORS;
+    }
+
+    resize() {
+      const rect = this.container.getBoundingClientRect();
+      this.width = Math.max(1, Math.floor(rect.width));
+      this.height = Math.max(1, Math.floor(rect.height));
+      this.dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+      this.canvas.width = Math.floor(this.width * this.dpr);
+      this.canvas.height = Math.floor(this.height * this.dpr);
+      this.ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+
+      this.seedParticles();
+      if (!this.enabled) {
+        this.drawStaticFrame();
+      }
+    }
+
+    seedParticles() {
+      const palette = this.getPalette();
+      const area = this.width * this.height;
+      const baseCount = Math.floor((area / 3600) * this.density);
+      const count = Math.max(70, Math.min(290, baseCount));
+
+      const cx = this.width * 0.5;
+      const cy = this.height * 0.48;
+      const rx = Math.max(240, this.width * 0.46);
+      const ry = Math.max(190, this.height * 0.46);
+
+      this.particles.length = 0;
+
+      for (let i = 0; i < count; i++) {
+        // Distribute organically in a wide elliptical antigravity halo framing the text
+        const angle = (i / count) * Math.PI * 2 + (Math.random() - 0.5) * 0.45;
+        let radial;
+        if (this.clearCenter) {
+          // Bias toward an airy outer constellation halo while allowing sparse drift near edges
+          radial = 0.56 + Math.pow(Math.random(), 0.72) * 0.68;
+        } else {
+          radial = 0.3 + Math.random() * 0.85;
+        }
+
+        const hx = cx + Math.cos(angle) * rx * radial + (Math.random() - 0.5) * 44;
+        const hy = cy + Math.sin(angle) * ry * radial + (Math.random() - 0.5) * 44;
+        const isDash = Math.random() < 0.78;
+        const tangent = angle + Math.PI * 0.5;
+
+        this.particles.push({
+          hx,
+          hy,
+          x: hx,
+          y: hy,
+          vx: 0,
+          vy: 0,
+          angle: tangent + (Math.random() - 0.5) * 0.7,
+          baseAngle: tangent,
+          length: isDash ? 4.5 + Math.random() * 6.5 : 0,
+          size: isDash ? 1.85 + Math.random() * 0.85 : 1.7 + Math.random() * 1.4,
+          isDash,
+          colorIdx: i % palette.length,
+          phase: Math.random() * Math.PI * 2,
+          freqX: 0.35 + Math.random() * 0.45,
+          freqY: 0.3 + Math.random() * 0.45,
+          amp: 6 + Math.random() * 14,
+          baseAlpha: 0.34 + Math.random() * 0.46,
+        });
+      }
+    }
+
+    bindEvents() {
+      this.onPointerMove = (e) => {
+        if (e.pointerType === "touch") return;
+        const rect = this.container.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+        const inside = x >= -40 && x <= rect.width + 40 && y >= -40 && y <= rect.height + 40;
+
+        if (inside) {
+          if (!this.pointer.active) {
+            this.pointer.sx = x;
+            this.pointer.sy = y;
+          }
+          this.pointer.x = x;
+          this.pointer.y = y;
+          this.pointer.active = true;
+        } else {
+          this.pointer.active = false;
+        }
+      };
+
+      this.onPointerDown = (e) => {
+        if (e.pointerType === "touch" || !this.enabled) return;
+        const rect = this.container.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+        if (x >= 0 && x <= rect.width && y >= 0 && y <= rect.height) {
+          this.pulses.push({ x, y, r: 16, maxR: 260, life: 1 });
+        }
+      };
+
+      this.onPointerLeave = () => {
+        this.pointer.active = false;
+      };
+
+      window.addEventListener("pointermove", this.onPointerMove, { passive: true });
+      window.addEventListener("pointerdown", this.onPointerDown, { passive: true });
+      document.addEventListener("pointerleave", this.onPointerLeave);
+
+      if ("ResizeObserver" in window) {
+        this.ro = new ResizeObserver(() => this.resize());
+        this.ro.observe(this.container);
+      } else {
+        window.addEventListener("resize", () => this.resize());
+      }
+
+      if ("IntersectionObserver" in window) {
+        this.io = new IntersectionObserver(
+          (entries) => {
+            this.visible = entries[0]?.isIntersecting ?? true;
+            if (this.visible && this.enabled && !document.hidden) {
+              this.start();
+            } else {
+              this.stop();
+            }
+          },
+          { threshold: 0.02 }
+        );
+        this.io.observe(this.container);
+      }
+    }
+
+    setEnabled(enabled) {
+      this.enabled = enabled;
+      if (enabled && this.visible && !document.hidden) {
+        this.start();
+      } else {
+        this.stop();
+        this.drawStaticFrame();
+      }
+    }
+
+    start() {
+      if (this.rafId !== null || !this.enabled || !this.visible || document.hidden) return;
+      this.lastTime = performance.now();
+      this.rafId = requestAnimationFrame((now) => this.loop(now));
+    }
+
+    stop() {
+      if (this.rafId !== null) {
+        cancelAnimationFrame(this.rafId);
+        this.rafId = null;
+      }
+    }
+
+    drawStaticFrame() {
+      const ctx = this.ctx;
+      const palette = this.getPalette();
+      ctx.clearRect(0, 0, this.width, this.height);
+      ctx.lineCap = "round";
+
+      for (let i = 0; i < this.particles.length; i++) {
+        const p = this.particles[i];
+        const rgb = palette[p.colorIdx % palette.length];
+        const alpha = p.baseAlpha * (this.isDarkMode() ? 0.65 : 0.55);
+        this.drawParticle(ctx, p.hx, p.hy, p.baseAngle, p, rgb, alpha);
+      }
+    }
+
+    drawParticle(ctx, x, y, angle, p, rgb, alpha) {
+      if (p.isDash) {
+        const half = p.length * 0.5;
+        const dx = Math.cos(angle) * half;
+        const dy = Math.sin(angle) * half;
+        ctx.strokeStyle = `rgba(${rgb}, ${alpha.toFixed(3)})`;
+        ctx.lineWidth = p.size;
+        ctx.beginPath();
+        ctx.moveTo(x - dx, y - dy);
+        ctx.lineTo(x + dx, y + dy);
+        ctx.stroke();
+      } else {
+        ctx.fillStyle = `rgba(${rgb}, ${alpha.toFixed(3)})`;
+        ctx.beginPath();
+        ctx.arc(x, y, p.size * 0.72, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    loop(now) {
+      this.rafId = null;
+      if (!this.enabled || !this.visible || document.hidden) return;
+      this.rafId = requestAnimationFrame((t) => this.loop(t));
+
+      const dt = Math.min(Math.max((now - this.lastTime) / 1000, 0.001), 0.045);
+      this.lastTime = now;
+      this.time += dt;
+
+      const ctx = this.ctx;
+      const palette = this.getPalette();
+      const dark = this.isDarkMode();
+
+      // Smooth cursor halo anchor
+      const ease = 1 - Math.exp(-10 * dt);
+      this.pointer.sx += (this.pointer.x - this.pointer.sx) * ease;
+      this.pointer.sy += (this.pointer.y - this.pointer.sy) * ease;
+      const targetStrength = this.pointer.active ? 1 : 0;
+      this.pointer.strength += (targetStrength - this.pointer.strength) * (1 - Math.exp(-7 * dt));
+
+      ctx.clearRect(0, 0, this.width, this.height);
+      ctx.lineCap = "round";
+
+      // Update click pulses
+      for (let i = this.pulses.length - 1; i >= 0; i--) {
+        const w = this.pulses[i];
+        w.life -= 1.65 * dt;
+        if (w.life <= 0) {
+          this.pulses.splice(i, 1);
+          continue;
+        }
+        w.r = 16 + (w.maxR - 16) * (1 - Math.pow(w.life, 3));
+      }
+
+      const ringRadius = 108;
+      const influenceRadius = 265;
+      const springK = 5.4;
+      const damping = Math.exp(-5.8 * dt);
+
+      for (let i = 0; i < this.particles.length; i++) {
+        const p = this.particles[i];
+
+        // Organic zero-gravity breathing position
+        const floatX = p.hx + Math.cos(this.time * p.freqX + p.phase) * p.amp;
+        const floatY = p.hy + Math.sin(this.time * p.freqY + p.phase * 1.3) * p.amp;
+
+        let tx = floatX;
+        let ty = floatY;
+        let targetAngle = p.baseAngle + Math.sin(this.time * 0.7 + p.phase) * 0.35;
+        let boost = 0;
+
+        // Signature Antigravity Cursor Halo Ring:
+        // Nearby particles curve smoothly into a luminous orbital ring around the cursor
+        if (this.pointer.strength > 0.01) {
+          const dx = p.x - this.pointer.sx;
+          const dy = p.y - this.pointer.sy;
+          const dist = Math.hypot(dx, dy) || 0.001;
+
+          if (dist < influenceRadius) {
+            const norm = 1 - dist / influenceRadius;
+            const ringPull = Math.pow(norm, 1.35) * this.pointer.strength;
+            const nx = dx / dist;
+            const ny = dy / dist;
+
+            // Pull particles onto the orbital ring radius around cursor
+            const desiredDist = ringRadius + Math.sin(this.time * 1.6 + p.phase) * 14;
+            const radialDelta = desiredDist - dist;
+
+            // Gentle tangential swirl along the ring
+            const swirl = 18 * ringPull;
+            tx += (nx * radialDelta * 0.78 - ny * swirl) * ringPull;
+            ty += (ny * radialDelta * 0.78 + nx * swirl) * ringPull;
+
+            // Orient dashes tangentially around the cursor halo
+            const ringTangent = Math.atan2(dy, dx) + Math.PI * 0.5;
+            targetAngle = targetAngle + Math.sin(ringTangent - targetAngle) * ringPull * 1.2;
+            boost = ringPull;
+          }
+        }
+
+        // Click pulse shockwave impulse
+        for (let k = 0; k < this.pulses.length; k++) {
+          const w = this.pulses[k];
+          const dx = p.x - w.x;
+          const dy = p.y - w.y;
+          const dist = Math.hypot(dx, dy) || 1;
+          const band = Math.abs(dist - w.r);
+          if (band < 48) {
+            const push = (1 - band / 48) * w.life * 260;
+            p.vx += (dx / dist) * push * dt;
+            p.vy += (dy / dist) * push * dt;
+            boost = Math.max(boost, (1 - band / 48) * w.life);
+          }
+        }
+
+        // Spring-damped integration
+        p.vx += (tx - p.x) * springK * dt;
+        p.vy += (ty - p.y) * springK * dt;
+        p.vx *= damping;
+        p.vy *= damping;
+        p.x += p.vx;
+        p.y += p.vy;
+
+        // Smooth angular interpolation
+        const angleDiff = Math.atan2(Math.sin(targetAngle - p.angle), Math.cos(targetAngle - p.angle));
+        p.angle += angleDiff * Math.min(1, 8 * dt);
+
+        // Keep central hero text ultra-legible while highlighting outer & cursor halo
+        let centerFade = 1;
+        if (this.clearCenter) {
+          const cdx = (p.x - this.width * 0.5) / (this.width * 0.34);
+          const cdy = (p.y - this.height * 0.48) / (this.height * 0.36);
+          const cDist = Math.hypot(cdx, cdy);
+          if (cDist < 1) {
+            centerFade = Math.max(0.14, Math.pow(cDist, 1.8));
+          }
+        }
+
+        const rgb = palette[p.colorIdx % palette.length];
+        const baseA = dark ? p.baseAlpha * 0.85 : p.baseAlpha * 0.78;
+        const alpha = Math.min(0.95, baseA * Math.max(centerFade, boost * 0.9) + boost * 0.28);
+
+        this.drawParticle(ctx, p.x, p.y, p.angle, p, rgb, alpha);
+      }
+    }
+  }
+
+  function initAntigravityFields() {
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const fxToggle = document.getElementById("fx-toggle");
+
+    let motionEnabled = !reducedMotion;
     try {
-      const savedFx = localStorage.getItem("graft-fx");
-      if (savedFx === "on") fxEnabled = true;
-      else if (savedFx === "off") fxEnabled = false;
+      const saved = localStorage.getItem("graft-fx");
+      if (saved === "on") motionEnabled = true;
+      else if (saved === "off") motionEnabled = false;
     } catch {
       // Ignore storage restrictions
     }
 
-    const PALETTES = {
-      light: {
-        accent: "37, 99, 235",
-        fast: "79, 70, 229",
-        link: "37, 99, 235",
-        linkAlpha: 0.14,
-        filamentAlpha: 0.44,
-        nodeBaseAlpha: 0.25,
-        nodeNearAlpha: 0.68,
-        trailAlpha: 0.36,
-        halo: false,
-        nodes: [
-          "37, 99, 235",  // Cobalt blue (weighted)
-          "37, 99, 235",  // Cobalt blue
-          "79, 70, 229",  // Indigo
-          "2, 132, 199",  // Sky blue
-          "71, 85, 105",  // Slate ink
-          "225, 29, 72",  // Debian rose
-          "217, 119, 6",  // Rust amber
-        ],
-      },
-      dark: {
-        accent: "96, 165, 250",
-        fast: "129, 140, 248",
-        link: "96, 165, 250",
-        linkAlpha: 0.19,
-        filamentAlpha: 0.56,
-        nodeBaseAlpha: 0.32,
-        nodeNearAlpha: 0.68,
-        trailAlpha: 0.44,
-        halo: true,
-        nodes: [
-          "96, 165, 250",  // Luminous cobalt (weighted)
-          "56, 189, 248",  // Electric sky
-          "129, 140, 248", // Soft indigo
-          "52, 211, 153",  // Emerald
-          "148, 163, 184", // Silver slate
-          "251, 113, 133", // Debian rose
-          "251, 191, 36",  // Rust amber
-        ],
-      },
-    };
-
-    let palette = PALETTES[getActiveTheme()];
-
-    // Pointer & spring states
-    const pointer = {
-      x: window.innerWidth * 0.5,
-      y: window.innerHeight * 0.35,
-      vx: 0,
-      vy: 0,
-      active: false,
-      pressed: false,
-    };
-
-    const ringState = {
-      x: pointer.x,
-      y: pointer.y,
-      vx: 0,
-      vy: 0,
-      stretch: 1,
-      angle: 0,
-    };
-
-    const smoothAmbient = { x: pointer.x, y: pointer.y };
-
-    let activeTintHex = null;
-    let activeTintRgb = null;
-    let activeMagneticEl = null;
-    let spotlightsDirty = false;
-    let hoverDirty = false;
-
-    // Canvas sizing & Graft ecosystem nodes
-    let width = window.innerWidth;
-    let height = window.innerHeight;
-    let dpr = Math.min(window.devicePixelRatio || 1, 2);
-
-    const nodes = [];
-    const trail = [];
-    const sparks = [];
-    const shockwaves = [];
-
-    function syncNodeColors() {
-      for (let i = 0; i < nodes.length; i++) {
-        nodes[i].color = palette.nodes[i % palette.nodes.length];
-      }
+    const fields = [];
+    const heroCanvas = document.getElementById("ag-hero-canvas");
+    const heroSection = document.getElementById("hero");
+    if (heroCanvas && heroSection) {
+      fields.push(new AntigravityField(heroCanvas, heroSection, { forceDark: false, density: 1, clearCenter: true }));
     }
 
-    function createNodes() {
-      nodes.length = 0;
-      const count = Math.max(26, Math.min(56, Math.floor((width * height) / 27000)));
-      for (let i = 0; i < count; i++) {
-        const baseVx = (Math.random() - 0.5) * 24;
-        const baseVy = (Math.random() - 0.5) * 24;
-        nodes.push({
-          x: Math.random() * width,
-          y: Math.random() * height,
-          vx: baseVx,
-          vy: baseVy,
-          baseVx,
-          baseVy,
-          r: 1.7 + Math.random() * 2.1,
-          color: palette.nodes[i % palette.nodes.length],
-          phase: Math.random() * Math.PI * 2,
-          packetPhase: Math.random(),
-          packetSpeed: 0.45 + Math.random() * 0.4,
-        });
-      }
+    const ctaCanvas = document.getElementById("ag-cta-canvas");
+    const ctaBanner = document.getElementById("cta-banner");
+    if (ctaCanvas && ctaBanner) {
+      fields.push(new AntigravityField(ctaCanvas, ctaBanner, { forceDark: true, density: 0.85, clearCenter: true }));
     }
 
-    function resizeCanvas() {
-      if (!canvas || !ctx) return;
-      width = window.innerWidth;
-      height = window.innerHeight;
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
-      canvas.width = Math.floor(width * dpr);
-      canvas.height = Math.floor(height * dpr);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      createNodes();
-    }
-
-    resizeCanvas();
-    window.addEventListener("resize", resizeCanvas);
-
-    window.addEventListener("graft:themechange", (e) => {
-      const theme = e.detail && e.detail.theme === "dark" ? "dark" : "light";
-      palette = PALETTES[theme];
-      syncNodeColors();
-      if (pointer.active && fxEnabled) {
-        hoverDirty = true;
-      }
-    });
-
-    // Spawn luminous trail point & click shockwave burst
-    function spawnTrailPoint(x, y, speed) {
-      const color = activeTintRgb || (speed > 26 ? palette.fast : palette.accent);
-      trail.push({
-        x,
-        y,
-        life: 1,
-        radius: Math.min(4.8, 1.8 + speed * 0.055),
-        color,
-      });
-      if (trail.length > 36) {
-        trail.shift();
-      }
-    }
-
-    function spawnClickBurst(x, y) {
-      const rippleColor = activeTintHex
-        ? activeTintHex
-        : `rgba(${palette.accent}, 0.8)`;
-
-      // Primary DOM ring ripple + subtle delayed echo
-      const ripple = document.createElement("div");
-      ripple.className = "click-ripple";
-      ripple.style.left = `${x}px`;
-      ripple.style.top = `${y}px`;
-      ripple.style.setProperty("--ripple-color", rippleColor);
-      document.body.appendChild(ripple);
-      setTimeout(() => ripple.remove(), 620);
-
-      const echo = document.createElement("div");
-      echo.className = "click-ripple is-echo";
-      echo.style.left = `${x}px`;
-      echo.style.top = `${y}px`;
-      echo.style.setProperty("--ripple-color", rippleColor);
-      document.body.appendChild(echo);
-      setTimeout(() => echo.remove(), 760);
-
-      // Canvas shockwave ring
-      const sparkPrimary = activeTintRgb || palette.accent;
-      shockwaves.push({
-        x,
-        y,
-        r: 12,
-        maxR: 155,
-        life: 1,
-        color: sparkPrimary,
-      });
-
-      // Radial repulsion impulse on nearby constellation nodes
-      const blastRadius = 230;
-      for (let i = 0; i < nodes.length; i++) {
-        const n = nodes[i];
-        const dx = n.x - x;
-        const dy = n.y - y;
-        const dist = Math.hypot(dx, dy);
-        if (dist > 1 && dist < blastRadius) {
-          const force = (1 - dist / blastRadius) * 210;
-          n.vx += (dx / dist) * force;
-          n.vy += (dy / dist) * force;
-        }
-      }
-
-      // Canvas directional streak sparks
-      const sparkCount = 16;
-      for (let i = 0; i < sparkCount; i++) {
-        const angle = (Math.PI * 2 * i) / sparkCount + (Math.random() - 0.5) * 0.28;
-        const speed = 110 + Math.random() * 210;
-        sparks.push({
-          x,
-          y,
-          px: x,
-          py: y,
-          vx: Math.cos(angle) * speed,
-          vy: Math.sin(angle) * speed,
-          life: 1,
-          r: 1.4 + Math.random() * 1.8,
-          color: i % 3 === 0 ? palette.fast : sparkPrimary,
-        });
-      }
-    }
-
-    // Update spotlight cards cleanly (invoked on rAF when pointer/scroll changes)
-    const spotlightCards = document.querySelectorAll(".spotlight-card");
-    function updateCardSpotlights(clientX, clientY) {
-      for (let i = 0; i < spotlightCards.length; i++) {
-        const card = spotlightCards[i];
-        const rect = card.getBoundingClientRect();
-        if (
-          clientX >= rect.left - 200 &&
-          clientX <= rect.right + 200 &&
-          clientY >= rect.top - 200 &&
-          clientY <= rect.bottom + 200
-        ) {
-          card.style.setProperty("--mx", `${clientX - rect.left}px`);
-          card.style.setProperty("--my", `${clientY - rect.top}px`);
-        }
-      }
-    }
-
-    function clearCursorTint() {
-      activeTintHex = null;
-      activeTintRgb = null;
-      if (ring) {
-        ring.style.removeProperty("--cursor-tint");
-        ring.classList.remove("is-tinted");
-      }
-      if (dot) {
-        dot.style.removeProperty("--cursor-tint");
-      }
-    }
-
-    // Contextual reticle label, semantic color, distro tint & text-selection mode
-    function updateHoverState(target) {
-      if (!ring || !dot || !labelEl) return;
-
-      const el = target && target.nodeType === 1 ? target : null;
-      const interactive = el ? el.closest("[data-cursor], a, button") : null;
-      const inCodeText = !!(
-        el &&
-        el.closest("pre, .code-block, .terminal-output, input, textarea") &&
-        !el.closest("a, button")
-      );
-
-      activeMagneticEl = el ? el.closest(".magnetic") : null;
-
-      if (inCodeText) {
-        clearCursorTint();
-        ring.classList.remove(
-          "is-hovering",
-          "has-label",
-          "is-amber",
-          "is-danger",
-          "is-ok"
-        );
-        ring.classList.add("is-text");
-        dot.classList.remove("is-hovering");
-        dot.classList.add("is-text");
-        labelEl.textContent = "";
-        return;
-      }
-
-      ring.classList.remove("is-text");
-      dot.classList.remove("is-text");
-
-      if (!interactive) {
-        clearCursorTint();
-        ring.classList.remove(
-          "is-hovering",
-          "has-label",
-          "is-amber",
-          "is-danger",
-          "is-ok"
-        );
-        dot.classList.remove("is-hovering");
-        labelEl.textContent = "";
-        return;
-      }
-
-      const customLabel = interactive.getAttribute("data-cursor") || "";
-      ring.classList.add("is-hovering");
-      dot.classList.add("is-hovering");
-
-      // Check for distro registry card tint (--dot CSS variable)
-      const regDot = interactive.classList.contains("registry-card")
-        ? interactive.querySelector(".reg-dot")
-        : null;
-      const dotHex = regDot ? regDot.style.getPropertyValue("--dot").trim() : "";
-
-      if (dotHex) {
-        activeTintHex = dotHex;
-        activeTintRgb = hexToRgbTuple(dotHex);
-        ring.style.setProperty("--cursor-tint", dotHex);
-        dot.style.setProperty("--cursor-tint", dotHex);
-        ring.classList.add("is-tinted");
-        ring.classList.remove("is-danger", "is-amber", "is-ok");
-      } else {
-        clearCursorTint();
-        const isDanger = customLabel === "ERROR";
-        const isOk = customLabel === "SAFE";
-        const isAmber =
-          customLabel === "AUR" || customLabel === "COPY" || customLabel === "RUN";
-
-        ring.classList.toggle("is-danger", isDanger);
-        ring.classList.toggle("is-ok", isOk);
-        ring.classList.toggle("is-amber", isAmber);
-
-        const dark = getActiveTheme() === "dark";
-        if (isDanger) {
-          activeTintHex = dark ? "#fb7185" : "#e11d48";
-          activeTintRgb = dark ? "251, 113, 133" : "225, 29, 72";
-          dot.style.setProperty("--cursor-tint", activeTintHex);
-        } else if (isOk) {
-          activeTintHex = dark ? "#34d399" : "#059669";
-          activeTintRgb = dark ? "52, 211, 153" : "5, 150, 105";
-          dot.style.setProperty("--cursor-tint", activeTintHex);
-        } else if (isAmber) {
-          activeTintHex = dark ? "#fbbf24" : "#d97706";
-          activeTintRgb = dark ? "251, 191, 36" : "217, 119, 6";
-          dot.style.setProperty("--cursor-tint", activeTintHex);
-        }
-      }
-
-      if (customLabel) {
-        labelEl.textContent = customLabel;
-        ring.classList.add("has-label");
-      } else {
-        labelEl.textContent = "";
-        ring.classList.remove("has-label");
-      }
-    }
-
-    // Spring-smoothed magnetic CTA buttons
-    const magneticItems = Array.from(document.querySelectorAll(".magnetic")).map((el) => ({
-      el,
-      tx: 0,
-      ty: 0,
-      cx: 0,
-      cy: 0,
-      active: false,
-    }));
-
-    magneticItems.forEach((item) => {
-      item.el.addEventListener("pointermove", (e) => {
-        if (!fxEnabled || !finePointer) return;
-        const rect = item.el.getBoundingClientRect();
-        const dx = (e.clientX - (rect.left + rect.width / 2)) / (rect.width / 2);
-        const dy = (e.clientY - (rect.top + rect.height / 2)) / (rect.height / 2);
-        item.tx = dx * 7;
-        item.ty = dy * 5.5;
-        item.active = true;
-        item.el.classList.add("is-magnetized");
-      });
-      item.el.addEventListener("pointerleave", () => {
-        item.tx = 0;
-        item.ty = 0;
-        item.active = false;
-      });
-    });
-
-    function resetMagneticButtons() {
-      magneticItems.forEach((item) => {
-        item.tx = 0;
-        item.ty = 0;
-        item.cx = 0;
-        item.cy = 0;
-        item.active = false;
-        item.el.style.transform = "";
-        item.el.classList.remove("is-magnetized");
-      });
-    }
-
-    function hideCursorVisuals() {
-      pointer.active = false;
-      activeMagneticEl = null;
-      if (dot) dot.classList.remove("visible");
-      if (ring) ring.classList.remove("visible");
-      if (ambient) ambient.classList.remove("visible");
-    }
-
-    // Global pointer & scroll listeners
-    window.addEventListener(
-      "pointermove",
-      (e) => {
-        if (e.pointerType === "touch") return;
-        const dx = e.clientX - pointer.x;
-        const dy = e.clientY - pointer.y;
-        pointer.vx = dx;
-        pointer.vy = dy;
-        pointer.x = e.clientX;
-        pointer.y = e.clientY;
-        const wasInactive = !pointer.active;
-        pointer.active = true;
-
-        if (!fxEnabled) return;
-
-        // Snap reticle smoothly to pointer on first entry so it doesn't fly across screen
-        if (wasInactive) {
-          ringState.x = pointer.x;
-          ringState.y = pointer.y;
-          ringState.vx = 0;
-          ringState.vy = 0;
-          smoothAmbient.x = pointer.x;
-          smoothAmbient.y = pointer.y;
-        }
-
-        // Instant zero-lag precision dot
-        if (dot && finePointer) {
-          dot.classList.add("visible");
-          dot.style.transform = `translate3d(${pointer.x}px, ${pointer.y}px, 0)`;
-        }
-        if (ring && finePointer) {
-          ring.classList.add("visible");
-        }
-        if (ambient) {
-          ambient.classList.add("visible");
-        }
-
-        // Grid mask CSS vars
-        document.documentElement.style.setProperty("--cursor-x", `${pointer.x}px`);
-        document.documentElement.style.setProperty("--cursor-y", `${pointer.y}px`);
-
-        const speed = Math.hypot(dx, dy);
-        if (speed > 2) {
-          spawnTrailPoint(pointer.x, pointer.y, speed);
-        }
-
-        spotlightsDirty = true;
-        updateHoverState(e.target);
-      },
-      { passive: true }
-    );
-
-    window.addEventListener(
-      "scroll",
-      () => {
-        if (!fxEnabled || !pointer.active) return;
-        spotlightsDirty = true;
-        hoverDirty = true;
-      },
-      { passive: true }
-    );
-
-    window.addEventListener("pointerdown", (e) => {
-      if (e.pointerType === "touch" || !fxEnabled) return;
-      pointer.pressed = true;
-      if (ring) ring.classList.add("is-pressed");
-      if (dot) dot.classList.add("is-pressed");
-      spawnClickBurst(e.clientX, e.clientY);
-    });
-
-    window.addEventListener("pointerup", () => {
-      pointer.pressed = false;
-      if (ring) ring.classList.remove("is-pressed");
-      if (dot) dot.classList.remove("is-pressed");
-    });
-
-    document.addEventListener("pointerleave", hideCursorVisuals);
-    window.addEventListener("blur", hideCursorVisuals);
-
-    // Smart animation loop lifecycle (pauses cleanly when FX disabled or tab hidden)
-    let rafId = null;
-    let lastTime = performance.now();
-    let tick = 0;
-
-    function startLoop() {
-      if (rafId !== null || !fxEnabled || document.hidden) return;
-      lastTime = performance.now();
-      rafId = requestAnimationFrame(animate);
-    }
-
-    function stopLoop() {
-      if (rafId !== null) {
-        cancelAnimationFrame(rafId);
-        rafId = null;
-      }
-    }
-
-    function applyFxState() {
-      document.body.classList.toggle("fx-enabled", fxEnabled);
+    function applyMotionState() {
+      document.body.classList.toggle("motion-paused", !motionEnabled);
       if (fxToggle) {
-        fxToggle.setAttribute("aria-pressed", String(fxEnabled));
+        fxToggle.setAttribute("aria-pressed", String(motionEnabled));
       }
-      if (fxEnabled) {
-        startLoop();
-      } else {
-        stopLoop();
-        resetMagneticButtons();
-        if (ctx && canvas) {
-          ctx.clearRect(0, 0, width, height);
-        }
-      }
+      fields.forEach((f) => f.setEnabled(motionEnabled));
     }
-    applyFxState();
+
+    applyMotionState();
 
     if (fxToggle) {
       fxToggle.addEventListener("click", () => {
-        fxEnabled = !fxEnabled;
+        motionEnabled = !motionEnabled;
         try {
-          localStorage.setItem("graft-fx", fxEnabled ? "on" : "off");
+          localStorage.setItem("graft-fx", motionEnabled ? "on" : "off");
         } catch {
           // Ignore storage restrictions
         }
-        applyFxState();
-        showToast(fxEnabled ? "Cursor FX enabled" : "Cursor FX paused");
+        applyMotionState();
+        showToast(motionEnabled ? "Antigravity motion enabled" : "Antigravity motion paused");
       });
     }
 
     document.addEventListener("visibilitychange", () => {
-      if (document.hidden) {
-        stopLoop();
-      } else if (fxEnabled) {
-        startLoop();
-      }
+      fields.forEach((f) => {
+        if (document.hidden) f.stop();
+        else if (motionEnabled && f.visible) f.start();
+      });
     });
 
-    // Main frame-rate independent animation loop
-    function animate(now) {
-      rafId = null;
-      if (!fxEnabled || document.hidden) return;
-      rafId = requestAnimationFrame(animate);
-
-      const dt = Math.min(Math.max((now - lastTime) / 1000, 0.001), 0.05);
-      lastTime = now;
-      tick += dt;
-
-      // Refresh deferred card spotlights & scroll hover target without layout thrash
-      if (spotlightsDirty && pointer.active) {
-        spotlightsDirty = false;
-        updateCardSpotlights(pointer.x, pointer.y);
+    window.addEventListener("graft:themechange", () => {
+      if (!motionEnabled) {
+        fields.forEach((f) => f.drawStaticFrame());
       }
-      if (hoverDirty && pointer.active) {
-        hoverDirty = false;
-        const under = document.elementFromPoint(pointer.x, pointer.y);
-        updateHoverState(under);
-      }
-
-      // 1. Update spring-smoothed magnetic buttons
-      const magEase = 1 - Math.exp(-16 * dt);
-      for (let i = 0; i < magneticItems.length; i++) {
-        const item = magneticItems[i];
-        if (
-          item.active ||
-          Math.abs(item.cx) > 0.03 ||
-          Math.abs(item.cy) > 0.03
-        ) {
-          item.cx += (item.tx - item.cx) * magEase;
-          item.cy += (item.ty - item.cy) * magEase;
-          if (!item.active && Math.abs(item.cx) <= 0.03 && Math.abs(item.cy) <= 0.03) {
-            item.cx = 0;
-            item.cy = 0;
-            item.el.style.transform = "";
-            item.el.classList.remove("is-magnetized");
-          } else {
-            item.el.style.transform = `translate3d(${item.cx.toFixed(2)}px, ${item.cy.toFixed(2)}px, 0)`;
-          }
-        }
-      }
-
-      // 2. Spring-damper reticle physics (subtle magnetic bias toward active CTA center)
-      let targetX = pointer.x;
-      let targetY = pointer.y;
-      if (activeMagneticEl && pointer.active) {
-        const rect = activeMagneticEl.getBoundingClientRect();
-        const cx = rect.left + rect.width / 2;
-        const cy = rect.top + rect.height / 2;
-        targetX = pointer.x + (cx - pointer.x) * 0.22;
-        targetY = pointer.y + (cy - pointer.y) * 0.22;
-      }
-
-      const stiffness = 210;
-      const damping = 24;
-      const ax = (targetX - ringState.x) * stiffness - ringState.vx * damping;
-      const ay = (targetY - ringState.y) * stiffness - ringState.vy * damping;
-      ringState.vx += ax * dt;
-      ringState.vy += ay * dt;
-      ringState.x += ringState.vx * dt;
-      ringState.y += ringState.vy * dt;
-
-      const ambientEase = 1 - Math.exp(-6.5 * dt);
-      smoothAmbient.x += (pointer.x - smoothAmbient.x) * ambientEase;
-      smoothAmbient.y += (pointer.y - smoothAmbient.y) * ambientEase;
-
-      if (ring && finePointer && pointer.active) {
-        const speed = Math.hypot(ringState.vx, ringState.vy);
-        const isHover = ring.classList.contains("is-hovering") || ring.classList.contains("is-text");
-        const targetStretch = isHover ? 1 : 1 + Math.min(0.28, speed * 0.00024);
-        const stretchEase = 1 - Math.exp(-18 * dt);
-        ringState.stretch += (targetStretch - ringState.stretch) * stretchEase;
-        if (speed > 18) {
-          ringState.angle = Math.atan2(ringState.vy, ringState.vx);
-        }
-        const squash = 1 / ringState.stretch;
-        ring.style.transform = `translate3d(${ringState.x.toFixed(2)}px, ${ringState.y.toFixed(2)}px, 0) rotate(${ringState.angle.toFixed(3)}rad) scale(${ringState.stretch.toFixed(3)}, ${squash.toFixed(3)}) rotate(${(-ringState.angle).toFixed(3)}rad)`;
-      }
-
-      if (ambient && pointer.active) {
-        ambient.style.transform = `translate3d(${smoothAmbient.x.toFixed(1)}px, ${smoothAmbient.y.toFixed(1)}px, 0)`;
-      }
-
-      // 3. Draw Graft constellation, curved filaments, siphon packets, comet ribbon & sparks
-      if (!ctx) return;
-      ctx.clearRect(0, 0, width, height);
-
-      const graftRadius = 225;
-      const linkRadius = 132;
-      const velocityRecover = 1 - Math.exp(-3.2 * dt);
-      const cursorColor = activeTintRgb || palette.accent;
-
-      // Update drifting distro/CAS nodes
-      for (let i = 0; i < nodes.length; i++) {
-        const n = nodes[i];
-        n.vx += (n.baseVx - n.vx) * velocityRecover;
-        n.vy += (n.baseVy - n.vy) * velocityRecover;
-        n.x += n.vx * dt;
-        n.y += n.vy * dt;
-        n.packetPhase = (n.packetPhase + n.packetSpeed * dt) % 1;
-
-        // Soft gravitational "grafting" pull toward cursor
-        if (pointer.active) {
-          const dx = ringState.x - n.x;
-          const dy = ringState.y - n.y;
-          const dist = Math.hypot(dx, dy);
-          if (dist < graftRadius && dist > 28) {
-            const pull = (1 - dist / graftRadius) * 1.45 * dt;
-            n.x += dx * pull;
-            n.y += dy * pull;
-          }
-        }
-
-        // Wrap softly around viewport edges
-        if (n.x < -30) n.x = width + 30;
-        if (n.x > width + 30) n.x = -30;
-        if (n.y < -30) n.y = height + 30;
-        if (n.y > height + 30) n.y = -30;
-      }
-
-      // Node-to-node subtle CAS lattice links
-      ctx.lineWidth = 0.9;
-      for (let i = 0; i < nodes.length; i++) {
-        const a = nodes[i];
-        for (let j = i + 1; j < nodes.length; j++) {
-          const b = nodes[j];
-          const dist = Math.hypot(a.x - b.x, a.y - b.y);
-          if (dist < linkRadius) {
-            const alpha = (1 - dist / linkRadius) * palette.linkAlpha;
-            ctx.strokeStyle = `rgba(${palette.link}, ${alpha.toFixed(3)})`;
-            ctx.beginPath();
-            ctx.moveTo(a.x, a.y);
-            ctx.lineTo(b.x, b.y);
-            ctx.stroke();
-          }
-        }
-      }
-
-      // Cursor-to-node curved graft filaments + animated siphon data packets
-      if (pointer.active) {
-        for (let i = 0; i < nodes.length; i++) {
-          const n = nodes[i];
-          const dx = ringState.x - n.x;
-          const dy = ringState.y - n.y;
-          const dist = Math.hypot(dx, dy);
-          if (dist < graftRadius) {
-            const t = 1 - dist / graftRadius;
-            const alpha = t * palette.filamentAlpha;
-            const midX = (n.x + ringState.x) * 0.5 + Math.sin(tick * 1.2 + n.phase) * 16 * t;
-            const midY = (n.y + ringState.y) * 0.5 + Math.cos(tick * 1.2 + n.phase) * 16 * t;
-
-            const grad = ctx.createLinearGradient(n.x, n.y, ringState.x, ringState.y);
-            grad.addColorStop(0, `rgba(${n.color}, ${(alpha * 0.92).toFixed(3)})`);
-            grad.addColorStop(1, `rgba(${cursorColor}, ${(alpha * 0.85).toFixed(3)})`);
-
-            ctx.strokeStyle = grad;
-            ctx.lineWidth = 0.85 + t * 1.2;
-            ctx.beginPath();
-            ctx.moveTo(n.x, n.y);
-            ctx.quadraticCurveTo(midX, midY, ringState.x, ringState.y);
-            ctx.stroke();
-
-            // Glowing siphoned blob packet traveling along the Bezier filament into the cursor
-            if (t > 0.16) {
-              const u = n.packetPhase;
-              const inv = 1 - u;
-              const px = inv * inv * n.x + 2 * inv * u * midX + u * u * ringState.x;
-              const py = inv * inv * n.y + 2 * inv * u * midY + u * u * ringState.y;
-              const pAlpha = Math.sin(u * Math.PI) * t * (palette.halo ? 0.95 : 0.8);
-              const pRadius = 1.4 + t * 1.3;
-
-              ctx.fillStyle = `rgba(${cursorColor}, ${pAlpha.toFixed(3)})`;
-              ctx.beginPath();
-              ctx.arc(px, py, pRadius, 0, Math.PI * 2);
-              ctx.fill();
-            }
-          }
-        }
-      }
-
-      // Draw nodes themselves
-      for (let i = 0; i < nodes.length; i++) {
-        const n = nodes[i];
-        const nearCursor = pointer.active
-          ? Math.max(0, 1 - Math.hypot(ringState.x - n.x, ringState.y - n.y) / graftRadius)
-          : 0;
-        const r = n.r + nearCursor * 1.9;
-        const alpha = palette.nodeBaseAlpha + nearCursor * palette.nodeNearAlpha;
-
-        if (palette.halo && nearCursor > 0.12) {
-          ctx.fillStyle = `rgba(${n.color}, ${(nearCursor * 0.22).toFixed(3)})`;
-          ctx.beginPath();
-          ctx.arc(n.x, n.y, r + 5.5, 0, Math.PI * 2);
-          ctx.fill();
-        }
-
-        ctx.fillStyle = `rgba(${n.color}, ${alpha.toFixed(3)})`;
-        ctx.beginPath();
-        ctx.arc(n.x, n.y, r, 0, Math.PI * 2);
-        ctx.fill();
-
-        if (nearCursor > 0.22) {
-          ctx.strokeStyle = `rgba(${n.color}, ${(nearCursor * 0.45).toFixed(3)})`;
-          ctx.lineWidth = 1;
-          ctx.beginPath();
-          ctx.arc(n.x, n.y, r + 4, 0, Math.PI * 2);
-          ctx.stroke();
-        }
-      }
-
-      // Draw silky tapered quadratic Bezier comet ribbon behind mouse
-      if (trail.length > 2) {
-        ctx.lineCap = "round";
-        ctx.lineJoin = "round";
-        for (let i = 1; i < trail.length - 1; i++) {
-          const prev = trail[i - 1];
-          const curr = trail[i];
-          const next = trail[i + 1];
-          const mx1 = (prev.x + curr.x) * 0.5;
-          const my1 = (prev.y + curr.y) * 0.5;
-          const mx2 = (curr.x + next.x) * 0.5;
-          const my2 = (curr.y + next.y) * 0.5;
-
-          const ratio = i / trail.length;
-          const alpha = curr.life * ratio * palette.trailAlpha;
-          ctx.strokeStyle = `rgba(${curr.color}, ${alpha.toFixed(3)})`;
-          ctx.lineWidth = Math.max(0.7, curr.radius * curr.life * (0.45 + ratio * 0.65));
-          ctx.beginPath();
-          ctx.moveTo(mx1, my1);
-          ctx.quadraticCurveTo(curr.x, curr.y, mx2, my2);
-          ctx.stroke();
-        }
-      }
-
-      // Decay trail points frame-rate independently
-      for (let i = trail.length - 1; i >= 0; i--) {
-        trail[i].life -= 2.8 * dt;
-        if (trail[i].life <= 0) {
-          trail.splice(i, 1);
-        }
-      }
-
-      // Draw canvas click shockwaves
-      for (let i = shockwaves.length - 1; i >= 0; i--) {
-        const w = shockwaves[i];
-        w.life -= 2.1 * dt;
-        if (w.life <= 0) {
-          shockwaves.splice(i, 1);
-          continue;
-        }
-        const progress = 1 - w.life;
-        const eased = 1 - Math.pow(1 - progress, 3);
-        const radius = w.r + (w.maxR - w.r) * eased;
-        ctx.strokeStyle = `rgba(${w.color}, ${(w.life * (palette.halo ? 0.34 : 0.24)).toFixed(3)})`;
-        ctx.lineWidth = 1.4 * w.life;
-        ctx.beginPath();
-        ctx.arc(w.x, w.y, radius, 0, Math.PI * 2);
-        ctx.stroke();
-      }
-
-      // Update & draw tapered click burst streak sparks
-      const sparkDrag = Math.exp(-4.2 * dt);
-      ctx.lineCap = "round";
-      for (let i = sparks.length - 1; i >= 0; i--) {
-        const s = sparks[i];
-        s.px = s.x;
-        s.py = s.y;
-        s.x += s.vx * dt;
-        s.y += s.vy * dt;
-        s.vx *= sparkDrag;
-        s.vy *= sparkDrag;
-        s.life -= 2.15 * dt;
-        if (s.life <= 0) {
-          sparks.splice(i, 1);
-        } else {
-          ctx.strokeStyle = `rgba(${s.color}, ${(s.life * 0.88).toFixed(3)})`;
-          ctx.lineWidth = Math.max(0.8, s.r * s.life);
-          ctx.beginPath();
-          ctx.moveTo(s.px, s.py);
-          ctx.lineTo(s.x, s.y);
-          ctx.stroke();
-        }
-      }
-    }
+    });
   }
 
   /* ==========================================================================
-     Boot
+     Bootstrap
      ========================================================================== */
 
   initTheme();
@@ -1722,6 +1379,7 @@ let labels = ports
   initAbiDemo();
   initPipeline();
   initLangTabs();
-  initCopyButtonsAndMobileNav();
-  initMouseEffects();
+  initCopyAndNav();
+  initScrollChoreography();
+  initAntigravityFields();
 })();
