@@ -16,6 +16,8 @@
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://graft-os.github.io/" />
   <meta name="color-scheme" content="light dark" />
+  <link rel="canonical" href="https://graft-os.github.io/" />
+  <link rel="alternate" hreflang="ko" href="https://graft-os.github.io/ko/" />
   <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
   <script>
     (() => {
@@ -38,6 +40,7 @@
   <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
+  <a href="#main" class="skip-link">Skip to content</a>
   <!-- Mouse-following interactive layers -->
   <canvas id="graft-canvas" aria-hidden="true"></canvas>
   <div class="cursor-ambient" id="cursor-ambient" aria-hidden="true"></div>
@@ -69,6 +72,7 @@
       </nav>
 
       <div class="header-actions">
+        <a href="./ko/" class="locale-link" lang="ko" hreflang="ko">한국어</a>
         <button
           type="button"
           class="theme-toggle"
@@ -114,6 +118,7 @@
           class="mobile-menu-btn"
           id="mobile-menu-btn"
           aria-label="Toggle navigation menu"
+          aria-controls="mobile-nav"
           aria-expanded="false"
         >
           <span></span>
@@ -133,7 +138,7 @@
     </div>
   </header>
 
-  <main>
+  <main id="main" tabindex="-1">
     <!-- Hero Section -->
     <section class="hero">
       <div class="container hero-grid">
@@ -144,15 +149,13 @@
           </div>
 
           <h1 class="hero-title">
-            Graft any distro onto a
-            <span class="text-gradient">typed functional core.</span>
+            Reuse Linux binaries.<br />
+            <span class="text-gradient">Declare your environment.</span>
           </h1>
 
           <p class="hero-subtitle">
-            <code>graft</code> is a functional package manager written in Rust that siphons
-            prebuilt binaries from <strong>Debian, Arch, Ubuntu, CachyOS, Alpine, and Nix</strong>
-            into a kernel-immutable Content-Addressed Store—running them in zero-patch FHS
-            sandboxes with compile-time ABI domain safety.
+            Graft is a Rust package manager that runs prebuilt Linux tools without patching their binaries.
+            Describe your environment in a <code>.graft</code> file and type-check which packages can share it.
           </p>
 
           <div class="hero-cta">
@@ -162,19 +165,9 @@
                 <path d="M4.5 10h11m0 0-4-4m4 4-4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
               </svg>
             </a>
-            <a href="#language" class="btn btn-secondary magnetic" data-cursor="READ">
+            <a href="https://github.com/graft-os/graft/blob/main/docs/language.md" class="btn btn-secondary magnetic" data-cursor="READ">
               <span>Language Reference</span>
             </a>
-            <button
-              type="button"
-              class="btn btn-command magnetic"
-              data-copy="graft run debian#jq -- --version"
-              data-cursor="COPY"
-            >
-              <span class="cmd-prompt">$</span>
-              <span>graft run debian#jq</span>
-              <span class="copy-hint">Copy</span>
-            </button>
           </div>
 
           <div class="hero-metrics">
@@ -187,8 +180,8 @@
               <span class="metric-label"><code>patchelf</code> rewrites</span>
             </div>
             <div class="metric">
-              <span class="metric-val">0444</span>
-              <span class="metric-label">Immutable CAS blobs</span>
+              <span class="metric-val">CAS</span>
+              <span class="metric-label">Content-addressed storage</span>
             </div>
             <div class="metric">
               <span class="metric-val">ABI</span>
@@ -199,36 +192,96 @@
 
         <!-- Interactive Hero Code + Output Showcase -->
         <div class="hero-workbench spotlight-card" data-cursor="CODE">
+          <p class="demo-caption">Interactive examples · output is illustrative, not executed here</p>
           <div class="window-chrome">
             <div class="window-dots" aria-hidden="true">
               <span></span><span></span><span></span>
             </div>
             <div class="workbench-tabs" role="tablist" aria-label="Graft language examples">
-              <button type="button" class="tab-btn active" role="tab" aria-selected="true" data-example="cross-distro">cross_distro.graft</button>
-              <button type="button" class="tab-btn" role="tab" aria-selected="false" data-example="override">override.graft</button>
-              <button type="button" class="tab-btn" role="tab" aria-selected="false" data-example="nix-cachyos">ecosystems.graft</button>
-              <button type="button" class="tab-btn" role="tab" aria-selected="false" data-example="dag">build_dag.graft</button>
+              <button type="button" class="tab-btn active" role="tab" aria-selected="true" id="example-cross-distro" aria-controls="example-panel" tabindex="0" data-example="cross-distro">cross_distro.graft</button>
+              <button type="button" class="tab-btn" role="tab" aria-selected="false" id="example-override" aria-controls="example-panel" tabindex="-1" data-example="override">override.graft</button>
+              <button type="button" class="tab-btn" role="tab" aria-selected="false" id="example-nix-cachyos" aria-controls="example-panel" tabindex="-1" data-example="nix-cachyos">ecosystems.graft</button>
+              <button type="button" class="tab-btn" role="tab" aria-selected="false" id="example-dag" aria-controls="example-panel" tabindex="-1" data-example="dag">build_dag.graft</button>
             </div>
-            <button type="button" class="icon-copy-btn" id="hero-copy-btn" title="Copy snippet" data-cursor="COPY">
+            <button type="button" class="icon-copy-btn" id="hero-copy-btn" aria-label="Copy example source" title="Copy snippet" data-cursor="COPY">
               Copy
             </button>
           </div>
 
-          <pre class="code-block"><code id="hero-code"></code></pre>
+          <div role="tabpanel" id="example-panel" aria-labelledby="example-cross-distro">
+          <pre class="code-block"><code id="hero-code">import debian from registry.debian { release = "trixie", arch = "x86_64" }
 
-          <div class="terminal-drawer">
+let default = shell {
+  env = compose debian.{ bash, coreutils, jq },
+}</code></pre>
+
+          <div class="terminal-drawer" id="hero-terminal" hidden>
             <div class="terminal-bar">
               <div class="terminal-cmd">
                 <span class="term-sigil">❯</span>
                 <code id="hero-term-cmd">graft run examples/cross_distro.graft -- sh -c 'echo "{\"v\":\"graft\"}" | jq -r .v | mawk "{ print toupper(\$0) }"'</code>
               </div>
               <button type="button" class="run-sim-btn" id="run-sim-btn" data-cursor="RUN">
-                Replay
+                Replay output
               </button>
             </div>
             <pre class="terminal-output" id="hero-term-out"></pre>
           </div>
+          </div>
         </div>
+      </div>
+    </section>
+
+    <section class="section" id="quickstart">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-kicker">Quick Start</span>
+          <h2>Check a recipe before installing Graft.</h2>
+          <p class="section-lead">On Linux with Git and Rust 1.85 or later, start with the checked-in example. Cargo downloads build dependencies; you can try Graft without installing its CLI.</p>
+        </div>
+        <div class="quickstart-grid">
+          <article class="qs-card spotlight-card">
+            <div class="qs-head">
+              <span class="qs-step">1</span>
+              <h3>Check a recipe first</h3>
+              <button type="button" class="copy-mini" data-copy="git clone https://github.com/graft-os/graft.git
+cd graft
+cargo run --locked -- check examples/devshell.graft">Copy</button>
+            </div>
+            <p>Build the Graft CLI with Cargo and type-check the included recipe. The check does not resolve distro packages or install anything system-wide.</p>
+            <pre class="code-block compact"><code>git clone https://github.com/graft-os/graft.git
+cd graft
+cargo run --locked -- check examples/devshell.graft</code></pre>
+          </article>
+          <article class="qs-card spotlight-card">
+            <div class="qs-head">
+              <span class="qs-step">2</span>
+              <h3>Run a package</h3>
+              <button type="button" class="copy-mini" data-copy="cargo run --locked -- run 'debian#jq' -- --version">Copy</button>
+            </div>
+            <p>From the same checkout, run Debian’s prebuilt <code>jq</code>. The first run fetches the packages it needs.</p>
+            <pre class="code-block compact"><code>cargo run --locked -- run 'debian#jq' -- --version</code></pre>
+          </article>
+          <article class="qs-card spotlight-card">
+            <div class="qs-head">
+              <span class="qs-step">3</span>
+              <h3>Enter a project shell</h3>
+              <button type="button" class="copy-mini" data-copy="cargo run --locked -- develop examples/devshell.graft">Copy</button>
+            </div>
+            <p>Load the tools and environment defined in the example. Type <code>exit</code> to return to your usual shell.</p>
+            <pre class="code-block compact"><code>cargo run --locked -- develop examples/devshell.graft</code></pre>
+          </article>
+          <article class="qs-card spotlight-card">
+            <div class="qs-head">
+              <span class="qs-step">4</span>
+              <h3>Install the CLI (optional)</h3>
+              <button type="button" class="copy-mini" data-copy="cargo run --locked --release -- self-install">Copy</button>
+            </div>
+            <p>Install Graft for regular use. Follow the installer’s printed <code>PATH</code> instructions, then use <code>graft</code> directly.</p>
+            <pre class="code-block compact"><code>cargo run --locked --release -- self-install</code></pre>
+          </article>
+        </div>
+        <p class="guide-links"><a href="https://github.com/graft-os/graft/blob/main/docs/language.md">Read the language reference →</a> <a href="https://github.com/graft-os/graft/tree/main/examples">Browse working examples →</a></p>
       </div>
     </section>
 
@@ -389,7 +442,7 @@
       <div class="container">
         <div class="section-head">
           <span class="section-kicker">Phantom ABI Types</span>
-          <h2>Mixing incompatible ABIs fails at compile time—never at runtime.</h2>
+          <h2>Graft checks ABI boundaries before building.</h2>
           <p class="section-lead">
             Every package carries its registry domain in the type system: <code>Pkg&lt;Domain&gt;</code>.
             Toggle between a direct cross-distro <code>compose</code> and an <code>isolate</code> shim to see how <code>graft check</code> protects your FHS.
@@ -520,7 +573,7 @@
 
           <article class="bento-card spotlight-card" data-cursor="AUDIT">
             <div class="bento-icon">⊘</div>
-            <h3>Exact Vulnerability Audits</h3>
+            <h3>Vulnerability Audits</h3>
             <p>
               Because binaries stay unmodified, <code>graft audit</code> matches source packages in
               <code>graft.lock</code> directly against OSV and the Arch Security Tracker with
@@ -587,78 +640,6 @@
     </section>
 
     <!-- Quick Start Section -->
-    <section class="section" id="quickstart">
-      <div class="container">
-        <div class="section-head">
-          <span class="section-kicker">Quick Start</span>
-          <h2>Try Graft in under two minutes.</h2>
-          <p class="section-lead">
-            Build from source with Rust 1.85+, install Graft using its own self-hosting
-            <code>graft.graft</code> recipe, and spin up zero-patch cross-distro shells immediately.
-          </p>
-        </div>
-
-        <div class="quickstart-grid">
-          <div class="qs-card spotlight-card">
-            <div class="qs-head">
-              <span class="qs-step">Step 1</span>
-              <h3>Clone &amp; self-install</h3>
-              <button type="button" class="copy-mini" data-copy="git clone https://github.com/graft-os/graft.git
-cd graft
-cargo run --release -- self-install" data-cursor="COPY">Copy</button>
-            </div>
-            <pre class="code-block compact"><code><span class="tok-cm"># Clone the repository and self-install graft</span>
-git clone https://github.com/graft-os/graft.git
-<span class="tok-kw">cd</span> graft
-cargo run --release -- self-install</code></pre>
-          </div>
-
-          <div class="qs-card spotlight-card">
-            <div class="qs-head">
-              <span class="qs-step">Step 2</span>
-              <h3>Run ad-hoc tools across distros</h3>
-              <button type="button" class="copy-mini" data-copy="graft run debian#jq -- --version
-graft run nix#ripgrep -- --version
-graft run cachyos:v3#fastfetch" data-cursor="COPY">Copy</button>
-            </div>
-            <pre class="code-block compact"><code><span class="tok-cm"># Zero-patch ad-hoc execution from any registry</span>
-graft run debian#jq -- --version
-graft run nix#ripgrep -- --version
-graft run cachyos:v3#fastfetch</code></pre>
-          </div>
-
-          <div class="qs-card spotlight-card">
-            <div class="qs-head">
-              <span class="qs-step">Step 3</span>
-              <h3>Enter a declarative dev shell</h3>
-              <button type="button" class="copy-mini" data-copy="graft init
-graft develop
-graft lock -o graft.lock" data-cursor="COPY">Copy</button>
-            </div>
-            <pre class="code-block compact"><code><span class="tok-cm"># Auto-detect Rust/Python/Node project &amp; lock it</span>
-graft init
-graft develop
-graft lock -o graft.lock</code></pre>
-          </div>
-
-          <div class="qs-card spotlight-card">
-            <div class="qs-head">
-              <span class="qs-step">Step 4</span>
-              <h3>Check, format, audit &amp; inspect</h3>
-              <button type="button" class="copy-mini" data-copy="graft check --format github graft.graft
-graft fmt --check graft.graft
-graft audit graft.lock --min-severity high
-graft tree debian#git --why perl" data-cursor="COPY">Copy</button>
-            </div>
-            <pre class="code-block compact"><code><span class="tok-cm"># CI diagnostics, CVE auditing &amp; closure inspection</span>
-graft check --format github graft.graft
-graft fmt --check graft.graft
-graft audit graft.lock --min-severity high
-graft tree debian#git --why perl</code></pre>
-          </div>
-        </div>
-      </div>
-    </section>
   </main>
 
   <!-- Footer -->

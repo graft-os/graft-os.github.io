@@ -549,7 +549,7 @@ let labels = ports
           <tr><td>graft repl [file.graft]</td><td>Interactive evaluator with <code>:t expr</code>, <code>:env</code>, <code>:load</code>, <code>:reset</code></td></tr>
           <tr><td>graft run / graft develop</td><td>Ad-hoc execution (<code>debian#jq</code>) or declarative dev shells with hooks &amp; toolchains</td></tr>
           <tr><td>graft build [-o result]</td><td>Hermetic CA builds &amp; multi-stage DAGs with early-cutoff caching</td></tr>
-          <tr><td>graft audit [graft.lock]</td><td>Exact source-package CVE audits via OSV &amp; Arch Security Tracker</td></tr>
+          <tr><td>graft audit [graft.lock]</td><td>Source-package CVE audits via OSV &amp; Arch Security Tracker</td></tr>
           <tr><td>graft tree &lt;pkg&gt; --why &lt;dep&gt;</td><td>Explain why any transitive dependency entered your closure</td></tr>
           <tr><td>graft profile / gc / store verify</td><td>Atomic generations, diffs, rollbacks, GC pruning, and CAS integrity repair</td></tr>
         </tbody>
@@ -573,20 +573,31 @@ let labels = ports
   }
 
   async function copyText(text) {
+    let copied = false;
     try {
       await navigator.clipboard.writeText(text);
-      showToast("Copied to clipboard");
+      copied = true;
     } catch {
-      const ta = document.createElement("textarea");
-      ta.value = text;
-      ta.style.position = "fixed";
-      ta.style.opacity = "0";
-      document.body.appendChild(ta);
-      ta.select();
-      document.execCommand("copy");
-      document.body.removeChild(ta);
-      showToast("Copied to clipboard");
+      const previousFocus = document.activeElement;
+      const field = document.createElement("textarea");
+      field.value = text;
+      field.style.position = "fixed";
+      field.style.opacity = "0";
+      document.body.appendChild(field);
+      field.select();
+      try {
+        copied = document.execCommand("copy");
+      } catch {
+        // Report failure rather than falsely claiming a copy.
+      } finally {
+        field.remove();
+        previousFocus?.focus();
+      }
     }
+    const korean = document.documentElement.lang === "ko";
+    showToast(copied
+      ? (korean ? "클립보드에 복사했어요" : "Copied to clipboard")
+      : (korean ? "복사하지 못했어요. 명령을 직접 선택해 복사해 주세요." : "Could not copy. Select the command to copy it."));
   }
 
   /* ==========================================================================
@@ -599,7 +610,9 @@ let labels = ports
     const outEl = document.getElementById("hero-term-out");
     const copyBtn = document.getElementById("hero-copy-btn");
     const replayBtn = document.getElementById("run-sim-btn");
-    const tabs = document.querySelectorAll(".workbench-tabs .tab-btn");
+    const panel = document.getElementById("example-panel");
+    const tabs = [...document.querySelectorAll(".workbench-tabs .tab-btn")];
+    document.getElementById("hero-terminal").hidden = false;
 
     let currentKey = "cross-distro";
     let lineTimers = [];
@@ -607,7 +620,7 @@ let labels = ports
     function renderTerminal(lines, animate) {
       lineTimers.forEach(clearTimeout);
       lineTimers = [];
-      if (!animate) {
+      if (!animate || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
         outEl.innerHTML = lines.join("\n");
         return;
       }
@@ -628,14 +641,25 @@ let labels = ports
         const active = btn.dataset.example === key;
         btn.classList.toggle("active", active);
         btn.setAttribute("aria-selected", String(active));
+        btn.tabIndex = active ? 0 : -1;
+        if (active) panel.setAttribute("aria-labelledby", btn.id);
       });
       codeEl.innerHTML = highlightGraft(ex.code);
       cmdEl.textContent = ex.cmd;
       renderTerminal(ex.output, animate);
     }
 
-    tabs.forEach((btn) => {
-      btn.addEventListener("click", () => selectExample(btn.dataset.example, true));
+    tabs.forEach((btn, index) => {
+      btn.addEventListener("click", () => selectExample(btn.dataset.example));
+      btn.addEventListener("keydown", (event) => {
+        const n = tabs.length;
+        const next = { ArrowLeft: (index - 1 + n) % n, ArrowRight: (index + 1) % n,
+          Home: 0, End: n - 1 }[event.key];
+        if (next === undefined) return;
+        event.preventDefault();
+        selectExample(tabs[next].dataset.example, false);
+        tabs[next].focus();
+      });
     });
 
     replayBtn.addEventListener("click", () => {
@@ -1717,11 +1741,13 @@ let labels = ports
      ========================================================================== */
 
   initTheme();
-  initHeroWorkbench();
-  initRegistries();
-  initAbiDemo();
-  initPipeline();
-  initLangTabs();
+  if (document.getElementById("hero-code") && document.getElementById("hero-copy-btn")) {
+    initHeroWorkbench();
+    initRegistries();
+    initAbiDemo();
+    initPipeline();
+    initLangTabs();
+  }
   initCopyButtonsAndMobileNav();
-  initMouseEffects();
+  if (document.getElementById("graft-canvas")) initMouseEffects();
 })();
