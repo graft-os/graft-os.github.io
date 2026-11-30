@@ -1,673 +1,86 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>graft — Functional Package Manager with Zero-Patch FHS Sandboxes</title>
-  <meta
-    name="description"
-    content="A functional package manager in Rust that grafts Debian, Arch, Ubuntu, CachyOS, Alpine, and Nix registries onto a statically typed functional DSL, read-only CAS, and zero-patch FHS sandboxes."
-  />
-  <meta property="og:title" content="graft — Functional Package Manager" />
-  <meta
-    property="og:description"
-    content="Graft existing distro registries onto a statically typed functional DSL, kernel-immutable CAS store, and zero-patch FHS sandboxes."
-  />
-  <meta property="og:type" content="website" />
-  <meta property="og:url" content="https://graft-os.github.io/" />
-  <meta name="color-scheme" content="light dark" />
-  <link rel="canonical" href="https://graft-os.github.io/" />
-  <link rel="alternate" hreflang="ko" href="https://graft-os.github.io/ko/" />
-  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
-  <script>
-    (() => {
-      try {
-        const stored = localStorage.getItem("graft-theme");
-        const prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
-        const theme = stored === "dark" || stored === "light" ? stored : prefersDark ? "dark" : "light";
-        document.documentElement.setAttribute("data-theme", theme);
-      } catch {
-        document.documentElement.setAttribute("data-theme", "light");
-      }
-    })();
-  </script>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link
-    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,500;0,600;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap"
-    rel="stylesheet"
-  />
-  <link rel="stylesheet" href="./styles.css" />
-</head>
-<body>
-  <a href="#main" class="skip-link">Skip to content</a>
-  <!-- Mouse-following interactive layers -->
-  <canvas id="graft-canvas" aria-hidden="true"></canvas>
-  <div class="cursor-ambient" id="cursor-ambient" aria-hidden="true"></div>
-  <div class="grid-backdrop" aria-hidden="true"></div>
-
-  <!-- Custom precision cursor follower -->
-  <div class="cursor-ring" id="cursor-ring" aria-hidden="true">
-    <span class="cursor-orbit" aria-hidden="true"></span>
-    <span class="cursor-label" id="cursor-label"></span>
-  </div>
-  <div class="cursor-dot" id="cursor-dot" aria-hidden="true"></div>
-
-  <!-- Navigation -->
-  <header class="site-header" id="top">
-    <div class="container header-inner">
-      <a href="#top" class="brand" data-cursor="TOP">
-        <img src="./favicon.svg" alt="" class="brand-icon" width="28" height="28" />
-        <span class="brand-name">graft</span>
-        <span class="brand-version">v0.2.0</span>
-      </a>
-
-      <nav class="nav-links" aria-label="Primary navigation">
-        <a href="#why" data-cursor="WHY">Why Graft</a>
-        <a href="#registries" data-cursor="DISTROS">Registries</a>
-        <a href="#abi-safety" data-cursor="TYPES">ABI Safety</a>
-        <a href="#architecture" data-cursor="ARCH">Architecture</a>
-        <a href="#language" data-cursor="DSL">Language</a>
-        <a href="#quickstart" data-cursor="CLI">Quick Start</a>
-      </nav>
-
-      <div class="header-actions">
-        <a href="./ko/" class="locale-link" lang="ko" hreflang="ko">한국어</a>
-        <button
-          type="button"
-          class="theme-toggle"
-          id="theme-toggle"
-          aria-label="Switch to dark mode"
-          aria-pressed="false"
-          title="Toggle light / dark theme"
-          data-cursor="DARK"
-        >
-          <svg class="theme-icon icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <circle cx="12" cy="12" r="4"></circle>
-            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
-          </svg>
-          <svg class="theme-icon icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
-          </svg>
-        </button>
-        <button
-          type="button"
-          class="fx-toggle"
-          id="fx-toggle"
-          aria-pressed="true"
-          title="Toggle mouse-following visual effects"
-          data-cursor="FX"
-        >
-          <span class="fx-dot"></span>
-          <span class="fx-text">Cursor FX</span>
-        </button>
-        <a
-          href="https://github.com/graft-os/graft"
-          class="btn btn-ghost btn-sm magnetic"
-          target="_blank"
-          rel="noopener noreferrer"
-          data-cursor="GITHUB"
-        >
-          <svg class="icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-            <path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.02 10.02 0 0 0 22 12.017C22 6.484 17.522 2 12 2Z"/>
-          </svg>
-          <span>GitHub</span>
-        </a>
-        <button
-          type="button"
-          class="mobile-menu-btn"
-          id="mobile-menu-btn"
-          aria-label="Toggle navigation menu"
-          aria-controls="mobile-nav"
-          aria-expanded="false"
-        >
-          <span></span>
-          <span></span>
-        </button>
-      </div>
-    </div>
-
-    <div class="mobile-nav" id="mobile-nav" hidden>
-      <a href="#why">Why Graft</a>
-      <a href="#registries">Registries</a>
-      <a href="#abi-safety">ABI Safety</a>
-      <a href="#architecture">Architecture</a>
-      <a href="#language">Language</a>
-      <a href="#quickstart">Quick Start</a>
-      <a href="https://github.com/graft-os/graft" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
-    </div>
-  </header>
-
-  <main id="main" tabindex="-1">
-    <!-- Hero Section -->
-    <section class="hero">
-      <div class="container hero-grid">
-        <div class="hero-copy">
-          <div class="eyebrow">
-            <span class="pulse-dot"></span>
-            <span>Rust · Typed Functional DSL · Zero-Patch FHS · Apache-2.0</span>
-          </div>
-
-          <h1 class="hero-title">
-            Reuse Linux binaries.<br />
-            <span class="text-gradient">Declare your environment.</span>
-          </h1>
-
-          <p class="hero-subtitle">
-            Graft is a Rust package manager that runs prebuilt Linux tools without patching their binaries.
-            Describe your environment in a <code>.graft</code> file and type-check which packages can share it.
-          </p>
-
-          <div class="hero-cta">
-            <a href="#quickstart" class="btn btn-primary magnetic" data-cursor="START">
-              <span>Quick Start</span>
-              <svg class="icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
-                <path d="M4.5 10h11m0 0-4-4m4 4-4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-              </svg>
-            </a>
-            <a href="https://github.com/graft-os/graft/blob/main/docs/language.md" class="btn btn-secondary magnetic" data-cursor="READ">
-              <span>Language Reference</span>
-            </a>
-          </div>
-
-          <div class="hero-metrics">
-            <div class="metric">
-              <span class="metric-val">6</span>
-              <span class="metric-label">First-class registries</span>
-            </div>
-            <div class="metric">
-              <span class="metric-val">0</span>
-              <span class="metric-label"><code>patchelf</code> rewrites</span>
-            </div>
-            <div class="metric">
-              <span class="metric-val">CAS</span>
-              <span class="metric-label">Content-addressed storage</span>
-            </div>
-            <div class="metric">
-              <span class="metric-val">ABI</span>
-              <span class="metric-label">Compile-time checked</span>
-            </div>
-          </div>
-        </div>
-
-        <!-- Interactive Hero Code + Output Showcase -->
-        <div class="hero-workbench spotlight-card" data-cursor="CODE">
-          <p class="demo-caption">Interactive examples · output is illustrative, not executed here</p>
-          <div class="window-chrome">
-            <div class="window-dots" aria-hidden="true">
-              <span></span><span></span><span></span>
-            </div>
-            <div class="workbench-tabs" role="tablist" aria-label="Graft language examples">
-              <button type="button" class="tab-btn active" role="tab" aria-selected="true" id="example-cross-distro" aria-controls="example-panel" tabindex="0" data-example="cross-distro">cross_distro.graft</button>
-              <button type="button" class="tab-btn" role="tab" aria-selected="false" id="example-override" aria-controls="example-panel" tabindex="-1" data-example="override">override.graft</button>
-              <button type="button" class="tab-btn" role="tab" aria-selected="false" id="example-nix-cachyos" aria-controls="example-panel" tabindex="-1" data-example="nix-cachyos">ecosystems.graft</button>
-              <button type="button" class="tab-btn" role="tab" aria-selected="false" id="example-dag" aria-controls="example-panel" tabindex="-1" data-example="dag">build_dag.graft</button>
-            </div>
-            <button type="button" class="icon-copy-btn" id="hero-copy-btn" aria-label="Copy example source" title="Copy snippet" data-cursor="COPY">
-              Copy
-            </button>
-          </div>
-
-          <div role="tabpanel" id="example-panel" aria-labelledby="example-cross-distro">
-          <pre class="code-block"><code id="hero-code">import debian from registry.debian { release = "trixie", arch = "x86_64" }
-
-let default = shell {
-  env = compose debian.{ bash, coreutils, jq },
-}</code></pre>
-
-          <div class="terminal-drawer" id="hero-terminal" hidden>
-            <div class="terminal-bar">
-              <div class="terminal-cmd">
-                <span class="term-sigil">❯</span>
-                <code id="hero-term-cmd">graft run examples/cross_distro.graft -- sh -c 'echo "{\"v\":\"graft\"}" | jq -r .v | mawk "{ print toupper(\$0) }"'</code>
-              </div>
-              <button type="button" class="run-sim-btn" id="run-sim-btn" data-cursor="RUN">
-                Replay output
-              </button>
-            </div>
-            <pre class="terminal-output" id="hero-term-out"></pre>
-          </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section class="section" id="quickstart">
-      <div class="container">
-        <div class="section-head">
-          <span class="section-kicker">Quick Start</span>
-          <h2>Check a recipe before installing Graft.</h2>
-          <p class="section-lead">On Linux with Git and Rust 1.85 or later, start with the checked-in example. Cargo downloads build dependencies; you can try Graft without installing its CLI.</p>
-        </div>
-        <div class="quickstart-grid">
-          <article class="qs-card spotlight-card">
-            <div class="qs-head">
-              <span class="qs-step">1</span>
-              <h3>Check a recipe first</h3>
-              <button type="button" class="copy-mini" data-copy="git clone https://github.com/graft-os/graft.git
-cd graft
-cargo run --locked -- check examples/devshell.graft">Copy</button>
-            </div>
-            <p>Build the Graft CLI with Cargo and type-check the included recipe. The check does not resolve distro packages or install anything system-wide.</p>
-            <pre class="code-block compact"><code>git clone https://github.com/graft-os/graft.git
-cd graft
-cargo run --locked -- check examples/devshell.graft</code></pre>
-          </article>
-          <article class="qs-card spotlight-card">
-            <div class="qs-head">
-              <span class="qs-step">2</span>
-              <h3>Run a package</h3>
-              <button type="button" class="copy-mini" data-copy="cargo run --locked -- run 'debian#jq' -- --version">Copy</button>
-            </div>
-            <p>From the same checkout, run Debian’s prebuilt <code>jq</code>. The first run fetches the packages it needs.</p>
-            <pre class="code-block compact"><code>cargo run --locked -- run 'debian#jq' -- --version</code></pre>
-          </article>
-          <article class="qs-card spotlight-card">
-            <div class="qs-head">
-              <span class="qs-step">3</span>
-              <h3>Enter a project shell</h3>
-              <button type="button" class="copy-mini" data-copy="cargo run --locked -- develop examples/devshell.graft">Copy</button>
-            </div>
-            <p>Load the tools and environment defined in the example. Type <code>exit</code> to return to your usual shell.</p>
-            <pre class="code-block compact"><code>cargo run --locked -- develop examples/devshell.graft</code></pre>
-          </article>
-          <article class="qs-card spotlight-card">
-            <div class="qs-head">
-              <span class="qs-step">4</span>
-              <h3>Install the CLI (optional)</h3>
-              <button type="button" class="copy-mini" data-copy="cargo run --locked --release -- self-install">Copy</button>
-            </div>
-            <p>Install Graft for regular use. Follow the installer’s printed <code>PATH</code> instructions, then use <code>graft</code> directly.</p>
-            <pre class="code-block compact"><code>cargo run --locked --release -- self-install</code></pre>
-          </article>
-        </div>
-        <p class="guide-links"><a href="https://github.com/graft-os/graft/blob/main/docs/language.md">Read the language reference →</a> <a href="https://github.com/graft-os/graft/tree/main/examples">Browse working examples →</a></p>
-      </div>
-    </section>
-
-    <!-- Why Graft Section -->
-    <section class="section" id="why">
-      <div class="container">
-        <div class="section-head">
-          <span class="section-kicker">Why Graft</span>
-          <h2>Functional reproducibility without rebuilding the world.</h2>
-          <p class="section-lead">
-            Nix proved that purely functional, declarative environments are the right foundation—but
-            left three structural pain points. Graft keeps the purity and replaces the friction.
-          </p>
-        </div>
-
-        <div class="comparison-grid">
-          <article class="compare-card spotlight-card" data-cursor="01">
-            <div class="compare-badge">01 · Language</div>
-            <h3>Typed Functional DSL</h3>
-            <div class="compare-old">
-              <span class="pill pill-muted">Before</span>
-              <p>Untyped bespoke DSL with <code>rec</code>, <code>with</code>, <code>override</code>, <code>overrideAttrs</code>, <code>finalAttrs</code>, and opaque tracebacks.</p>
-            </div>
-            <div class="compare-new">
-              <span class="pill pill-accent">With Graft</span>
-              <p>Structural types, call-site checked lambdas, lazy open records (<code>self</code> / <code>super</code>), one deep-merge operator (<code>&amp;</code>), <code>|&gt;</code> pipelines, and multi-error <code>graft check</code>.</p>
-            </div>
-          </article>
-
-          <article class="compare-card spotlight-card" data-cursor="02">
-            <div class="compare-badge">02 · Runtime</div>
-            <h3>Zero-Patch FHS Sandboxes</h3>
-            <div class="compare-old">
-              <span class="pill pill-muted">Before</span>
-              <p>Rewriting every ELF interpreter and RPATH with <code>patchelf</code> to point into hashed store paths—breaking upstream binaries.</p>
-            </div>
-            <div class="compare-new">
-              <span class="pill pill-accent">With Graft</span>
-              <p>Zero-copy hardlinked virtual FHS mounted read-only via <code>bwrap</code> / <code>unshare</code> with direct <code>ld-linux</code> / <code>ld-musl</code> fallback. Upstream ELFs run unmodified.</p>
-            </div>
-          </article>
-
-          <article class="compare-card spotlight-card" data-cursor="03">
-            <div class="compare-badge">03 · Ecosystem</div>
-            <h3>Native Binary Siphoning</h3>
-            <div class="compare-old">
-              <span class="pill pill-muted">Before</span>
-              <p>Slow monorepo evaluation and massive cache rebuilds just to get standard stable packages.</p>
-            </div>
-            <div class="compare-new">
-              <span class="pill pill-accent">With Graft</span>
-              <p>Siphon signed binaries directly from Debian Trixie (<code>-updates</code> &amp; <code>-security</code>), Arch, Ubuntu, CachyOS, Alpine, and <code>cache.nixos.org</code> into a deduplicated CAS pinned by <code>graft.lock</code>.</p>
-            </div>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <!-- Registries Section -->
-    <section class="section" id="registries">
-      <div class="container">
-        <div class="section-head">
-          <span class="section-kicker">Multi-Ecosystem Siphons</span>
-          <h2>Borrow from every Linux ecosystem, verified and pinned.</h2>
-          <p class="section-lead">
-            Select a registry below to inspect its import declaration, snapshot pinning, and ad-hoc CLI usage.
-          </p>
-        </div>
-
-        <div class="registry-layout">
-          <div class="registry-grid" role="tablist" aria-label="Supported registries">
-            <button type="button" class="registry-card spotlight-card active" data-registry="debian" role="tab" aria-selected="true" data-cursor="DEBIAN">
-              <div class="reg-head">
-                <span class="reg-dot" style="--dot:#e11d48"></span>
-                <span class="reg-name">Debian</span>
-                <span class="reg-tag">Primary</span>
-              </div>
-              <p class="reg-desc">Trixie, Sid &amp; <code>snapshot.debian.org</code> pins with automatic <code>-updates</code> and <code>-security</code>.</p>
-            </button>
-
-            <button type="button" class="registry-card spotlight-card" data-registry="arch" role="tab" aria-selected="false" data-cursor="ARCH">
-              <div class="reg-head">
-                <span class="reg-dot" style="--dot:#38bdf8"></span>
-                <span class="reg-name">Arch Linux</span>
-                <span class="reg-tag">Rolling</span>
-              </div>
-              <p class="reg-desc"><code>core</code>, <code>extra</code>, <code>multilib</code>, Chaotic-AUR repos, and Arch Linux Archive date pins.</p>
-            </button>
-
-            <button type="button" class="registry-card spotlight-card" data-registry="nix" role="tab" aria-selected="false" data-cursor="NIX">
-              <div class="reg-head">
-                <span class="reg-dot" style="--dot:#818cf8"></span>
-                <span class="reg-name">Nix Cache</span>
-                <span class="reg-tag">No Nix Needed</span>
-              </div>
-              <p class="reg-desc">Siphons ed25519-signed NARs straight from <code>cache.nixos.org</code> using nixpkgs attributes.</p>
-            </button>
-
-            <button type="button" class="registry-card spotlight-card" data-registry="cachyos" role="tab" aria-selected="false" data-cursor="CACHY">
-              <div class="reg-head">
-                <span class="reg-dot" style="--dot:#2dd4bf"></span>
-                <span class="reg-name">CachyOS</span>
-                <span class="reg-tag">v3 / v4 / znver4</span>
-              </div>
-              <p class="reg-desc">CPU-optimized x86-64-v3/v4 repositories layered seamlessly over Arch's base.</p>
-            </button>
-
-            <button type="button" class="registry-card spotlight-card" data-registry="ubuntu" role="tab" aria-selected="false" data-cursor="UBUNTU">
-              <div class="reg-head">
-                <span class="reg-dot" style="--dot:#f97316"></span>
-                <span class="reg-name">Ubuntu</span>
-                <span class="reg-tag">LTS</span>
-              </div>
-              <p class="reg-desc">Noble &amp; upstream components (<code>main</code>, <code>universe</code>, <code>multiverse</code>) plus third-party PPAs.</p>
-            </button>
-
-            <button type="button" class="registry-card spotlight-card" data-registry="alpine" role="tab" aria-selected="false" data-cursor="ALPINE">
-              <div class="reg-head">
-                <span class="reg-dot" style="--dot:#60a5fa"></span>
-                <span class="reg-name">Alpine</span>
-                <span class="reg-tag">musl</span>
-              </div>
-              <p class="reg-desc">Minimal <code>APKINDEX</code> musl packages for ultra-lean toolchains and isolated static/musl CLIs.</p>
-            </button>
-
-            <button type="button" class="registry-card spotlight-card" data-registry="pkgbuild" role="tab" aria-selected="false" data-cursor="AUR">
-              <div class="reg-head">
-                <span class="reg-dot" style="--dot:#f59e0b"></span>
-                <span class="reg-name">AUR &amp; Repos</span>
-                <span class="reg-tag">makepkg / apt</span>
-              </div>
-              <p class="reg-desc">Vendor AUR/Arch <code>PKGBUILD</code>s with <code>.SRCINFO</code> sandboxes, or layer signed apt repos like Docker.</p>
-            </button>
-          </div>
-
-          <div class="registry-detail spotlight-card">
-            <div class="detail-header">
-              <div>
-                <span class="detail-eyebrow" id="reg-detail-provider">registry.debian</span>
-                <h3 id="reg-detail-title">Debian 13 (Trixie) + Security &amp; Snapshots</h3>
-              </div>
-              <span class="abi-pill" id="reg-detail-abi">Pkg&lt;debian:trixie:x86_64&gt;</span>
-            </div>
-            <p class="detail-summary" id="reg-detail-summary"></p>
-            <pre class="code-block compact"><code id="reg-detail-code"></code></pre>
-            <div class="detail-cli">
-              <span class="term-sigil">$</span>
-              <code id="reg-detail-cli"></code>
-              <button type="button" class="copy-mini" id="reg-copy-cli" data-cursor="COPY">Copy</button>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Compile-Time ABI Domain Safety Interactive Demo -->
-    <section class="section" id="abi-safety">
-      <div class="container">
-        <div class="section-head">
-          <span class="section-kicker">Phantom ABI Types</span>
-          <h2>Graft checks ABI boundaries before building.</h2>
-          <p class="section-lead">
-            Every package carries its registry domain in the type system: <code>Pkg&lt;Domain&gt;</code>.
-            Toggle between a direct cross-distro <code>compose</code> and an <code>isolate</code> shim to see how <code>graft check</code> protects your FHS.
-          </p>
-        </div>
-
-        <div class="abi-workbench spotlight-card">
-          <div class="abi-controls">
-            <div class="abi-switch" role="tablist" aria-label="ABI safety comparison">
-              <button type="button" class="abi-tab active error-tab" id="abi-btn-broken" role="tab" aria-selected="true" data-cursor="ERROR">
-                <span class="status-dot err"></span>
-                Direct <code>compose</code> (Rejected)
-              </button>
-              <button type="button" class="abi-tab ok-tab" id="abi-btn-safe" role="tab" aria-selected="false" data-cursor="SAFE">
-                <span class="status-dot ok"></span>
-                <code>isolate</code> CLI Shim (Safe)
-              </button>
-            </div>
-            <span class="abi-note" id="abi-note">Checked statically before a single byte is downloaded</span>
-          </div>
-
-          <div class="abi-split">
-            <div class="abi-pane">
-              <div class="pane-label">
-                <span id="abi-filename">examples/type_error.graft</span>
-                <span class="type-tag" id="abi-type-tag">Pkg&lt;debian:trixie:x86_64&gt; vs Pkg&lt;arch:latest:x86_64&gt;</span>
-              </div>
-              <pre class="code-block"><code id="abi-code"></code></pre>
-            </div>
-
-            <div class="abi-pane abi-diagnostic-pane">
-              <div class="pane-label">
-                <span>graft check</span>
-                <span class="diag-badge err" id="abi-diag-badge">exit 1</span>
-              </div>
-              <pre class="terminal-output diag-output" id="abi-diag"></pre>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Architecture Pipeline Section -->
-    <section class="section" id="architecture">
-      <div class="container">
-        <div class="section-head">
-          <span class="section-kicker">System Architecture</span>
-          <h2>From typed <code>.graft</code> source to kernel-immutable FHS.</h2>
-          <p class="section-lead">
-            Inspect each stage of the Graft pipeline—from structural type checking and backtracking
-            dependency resolution to hardlinked read-only CAS environments.
-          </p>
-        </div>
-
-        <div class="pipeline" id="pipeline">
-          <button type="button" class="pipe-step spotlight-card active" data-stage="0" data-cursor="STAGE 1">
-            <span class="pipe-num">01</span>
-            <strong>Typed DSL &amp; Evaluator</strong>
-            <span class="pipe-sub">Parser · Phantom ABI · Lazy Records</span>
-          </button>
-          <span class="pipe-arrow" aria-hidden="true">→</span>
-          <button type="button" class="pipe-step spotlight-card" data-stage="1" data-cursor="STAGE 2">
-            <span class="pipe-num">02</span>
-            <strong>Registry Siphons</strong>
-            <span class="pipe-sub">InRelease · pacman .db · APKINDEX · NAR</span>
-          </button>
-          <span class="pipe-arrow" aria-hidden="true">→</span>
-          <button type="button" class="pipe-step spotlight-card" data-stage="2" data-cursor="STAGE 3">
-            <span class="pipe-num">03</span>
-            <strong>Backtracking Solver</strong>
-            <span class="pipe-sub">OR-deps · Conflicts · graft.lock</span>
-          </button>
-          <span class="pipe-arrow" aria-hidden="true">→</span>
-          <button type="button" class="pipe-step spotlight-card" data-stage="3" data-cursor="STAGE 4">
-            <span class="pipe-num">04</span>
-            <strong>Read-Only CAS</strong>
-            <span class="pipe-sub">~/.graft/objects · 0444/0555 blobs</span>
-          </button>
-          <span class="pipe-arrow" aria-hidden="true">→</span>
-          <button type="button" class="pipe-step spotlight-card" data-stage="4" data-cursor="STAGE 5">
-            <span class="pipe-num">05</span>
-            <strong>Zero-Patch FHS</strong>
-            <span class="pipe-sub">bwrap → unshare → ld-linux fallback</span>
-          </button>
-        </div>
-
-        <div class="stage-inspector spotlight-card">
-          <div class="stage-inspector-main">
-            <span class="stage-tag" id="stage-tag">Stage 01 · Compiler Frontend</span>
-            <h3 id="stage-title">Structural Type Checker &amp; Lazy Open Records</h3>
-            <p id="stage-desc"></p>
-            <ul class="stage-bullets" id="stage-bullets"></ul>
-          </div>
-          <pre class="code-block stage-diagram"><code id="stage-artifact"></code></pre>
-        </div>
-      </div>
-    </section>
-
-    <!-- Bento Features Grid -->
-    <section class="section" id="features">
-      <div class="container">
-        <div class="section-head">
-          <span class="section-kicker">Engineering Guarantees</span>
-          <h2>Integrity, hermeticity, and speed built into the store.</h2>
-        </div>
-
-        <div class="bento-grid">
-          <article class="bento-card bento-wide spotlight-card" data-cursor="CAS">
-            <div class="bento-icon">◈</div>
-            <h3>Kernel-Immutable Content-Addressed Store</h3>
-            <p>
-              Every file in <code>~/.graft/objects/&lt;2hex&gt;/&lt;sha256&gt;-&lt;mode&gt;</code> is stored
-              strictly read-only (<code>0444</code>/<code>0555</code>). Virtual FHS rootfs trees are
-              assembled via zero-copy hardlinks—so environments share deduplicated blobs while never
-              allowing in-place mutation. Run <code>graft store verify --repair</code> to re-hash and
-              evict any corruption.
-            </p>
-          </article>
-
-          <article class="bento-card spotlight-card" data-cursor="DAG">
-            <div class="bento-icon">⟐</div>
-            <h3>CA Build DAGs with Early Cutoff</h3>
-            <p>
-              Multi-stage builds hash upstream stage <em>output</em> bytes, not just scripts. If an
-              edited codegen stage emits identical bytes, downstream stages hit cache immediately.
-            </p>
-          </article>
-
-          <article class="bento-card spotlight-card" data-cursor="AUDIT">
-            <div class="bento-icon">⊘</div>
-            <h3>Vulnerability Audits</h3>
-            <p>
-              Because binaries stay unmodified, <code>graft audit</code> matches source packages in
-              <code>graft.lock</code> directly against OSV and the Arch Security Tracker with
-              CI-ready <code>--fail-on high --fixable --json</code>.
-            </p>
-          </article>
-
-          <article class="bento-card spotlight-card" data-cursor="HASH">
-            <div class="bento-icon">#</div>
-            <h3>Unison-Style Canonical AST Hashing</h3>
-            <p>
-              <code>graft eval --hashes</code> computes structural hashes that ignore comments,
-              formatting, and alpha-equivalent local variable renames.
-            </p>
-          </article>
-
-          <article class="bento-card spotlight-card" data-cursor="LOCK">
-            <div class="bento-icon">⛨</div>
-            <h3>Cryptographic Verification &amp; Offline Replay</h3>
-            <p>
-              SHA256 chains across Debian <code>InRelease</code>, <code>gpgv</code> signatures for
-              extra apt repos, ed25519 verification for Nix narinfos, plus strict
-              <code>GRAFT_OFFLINE=1 --locked</code> replay.
-            </p>
-          </article>
-
-          <article class="bento-card bento-wide spotlight-card" data-cursor="CLEAN">
-            <div class="bento-icon">⌘</div>
-            <h3>Clean Binary Exposure &amp; Atomic Profiles</h3>
-            <p>
-              <code>graft install</code>, <code>graft home</code>, and <code>isolate(...)</code>
-              expose <em>only</em> the binaries of requested root packages—never leaking transitive
-              tools like <code>ldd</code> or <code>iconv</code>—with full generation diffing
-              (<code>profile diff</code>), instant rollbacks, and garbage collection.
-            </p>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <!-- Language & Tooling Reference -->
-    <section class="section" id="language">
-      <div class="container">
-        <div class="section-head">
-          <span class="section-kicker">Language &amp; Tooling</span>
-          <h2>Expressive syntax. Batteries-included CLI.</h2>
-          <p class="section-lead">
-            Explore Graft's core types, functional pipelines, built-in functions, and developer tooling
-            from <a href="https://github.com/graft-os/graft/blob/main/docs/language.md" target="_blank" rel="noopener noreferrer" class="inline-link">docs/language.md ↗</a>.
-          </p>
-        </div>
-
-        <div class="lang-shell spotlight-card">
-          <div class="lang-tabs" role="tablist" aria-label="Language reference tabs">
-            <button type="button" class="lang-tab active" data-lang="types" role="tab" aria-selected="true" data-cursor="TYPES">Values &amp; Types</button>
-            <button type="button" class="lang-tab" data-lang="pipelines" role="tab" aria-selected="false" data-cursor="PIPE">Pipelines &amp; Records</button>
-            <button type="button" class="lang-tab" data-lang="builtins" role="tab" aria-selected="false" data-cursor="STDLIB">Builtins</button>
-            <button type="button" class="lang-tab" data-lang="cli" role="tab" aria-selected="false" data-cursor="CLI">CLI &amp; Editor Tooling</button>
-          </div>
-
-          <div class="lang-panel" id="lang-panel"></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Quick Start Section -->
-  </main>
-
-  <!-- Footer -->
-  <footer class="site-footer">
-    <div class="container footer-inner">
-      <div class="footer-brand">
-        <a href="#top" class="brand" data-cursor="TOP">
-          <img src="./favicon.svg" alt="" class="brand-icon" width="24" height="24" />
-          <span class="brand-name">graft</span>
-        </a>
-        <p>
-          Functional package manager in Rust · Apache-2.0 License ·
-          Self-hosted via <code>graft.graft</code>.
-        </p>
-      </div>
-
-      <div class="footer-links">
-        <a href="https://github.com/graft-os/graft" target="_blank" rel="noopener noreferrer" data-cursor="REPO">Repository</a>
-        <a href="https://github.com/graft-os/graft/blob/main/docs/language.md" target="_blank" rel="noopener noreferrer" data-cursor="DOCS">Language Docs</a>
-        <a href="https://github.com/graft-os/graft/tree/main/examples" target="_blank" rel="noopener noreferrer" data-cursor="EXAMPLES">Examples</a>
-        <a href="https://github.com/graft-os/graft/blob/main/LICENSE" target="_blank" rel="noopener noreferrer" data-cursor="LICENSE">Apache-2.0</a>
-      </div>
-    </div>
-  </footer>
-
-  <!-- Toast feedback -->
-  <div class="toast" id="toast" role="status" aria-live="polite"></div>
-
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A declarative package manager that reuses prebuilt Linux packages. Type-check environments, pin dependencies, and run tools without rewriting binaries.">
+  <meta property="og:title" content="Graft / Reuse the Linux you already have">
+  <meta property="og:description" content="A declarative package manager that reuses prebuilt Linux packages. Type-check environments, pin dependencies, and run tools without rewriting binaries.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://graft-os.github.io/">
+  <title>Graft / Reuse the Linux you already have</title>
+  <link rel="canonical" href="https://graft-os.github.io/">
+  <link rel="alternate" hreflang="en" href="https://graft-os.github.io/">
+  <link rel="alternate" hreflang="ko" href="https://graft-os.github.io/ko/">
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg">
+  <link rel="stylesheet" href="./styles.css">
   <script src="./app.js" defer></script>
+</head>
+<body id="top" data-copied="Copied" data-copy-failed="Select the command and copy it manually.">
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header"><div class="wrap header-grid">
+    <a href="#top" class="brand"><img src="./favicon.svg" alt="" width="25" height="25">graft<span class="brand-suffix">/ FIELD GUIDE</span></a>
+    <nav aria-label="Primary navigation"><a href="#how-it-works">How it works</a><a href="#abi-lab">ABI lab</a><a href="#quickstart">Quick start</a></nav>
+    <div class="head-actions"><a href="./ko/" lang="ko" hreflang="ko">한국어</a><a class="repo" href="https://github.com/graft-os/graft">GitHub ↗</a></div>
+  </div></header>
+  <main id="main" tabindex="-1">
+    <section class="wrap hero" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <p class="kicker"><span aria-hidden="true">●</span> DECLARATIVE PACKAGE MANAGEMENT FOR LINUX</p>
+        <h1 id="hero-title">Reuse the Linux<br><em>you already have.</em></h1>
+        <p class="intro">Graft turns existing Linux packages into repeatable development environments. Declare your tools in a typed <code>.graft</code> file, then run prebuilt binaries without patching them.</p>
+        <div class="actions"><a class="primary" href="#quickstart">Try a recipe <span aria-hidden="true">↓</span></a><a class="text-link" href="https://github.com/graft-os/graft/blob/main/docs/language.md">Language reference ↗</a></div>
+      </div>
+      <figure class="diagram">
+  <div class="plate-header"><span>FIG. 01</span><span>From upstream packages to a local shell</span><span aria-hidden="true">⊕</span></div>
+  <svg viewBox="0 0 560 386" role="img" aria-labelledby="fig-title fig-desc">
+    <title id="fig-title">From upstream packages to a local shell</title><desc id="fig-desc">Debian packages form the base environment. A separate Arch tool joins the same workflow through isolation.</desc>
+    <defs><pattern id="paper-dot" width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="#65745d" opacity=".26"/></pattern><marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M1 1 6 4 1 7" fill="none" stroke="#9ea98b" stroke-width="1.2"/></marker></defs>
+    <rect width="560" height="386" fill="url(#paper-dot)"/>
+    <g font-family="ui-monospace,monospace" text-anchor="middle">
+      <text x="280" y="37" class="fig-meta">UPSTREAM PACKAGES</text>
+      <path d="M150 117v28h65v33m195-61v28h-65v33M280 271v40" stroke="#9ea98b" fill="none" stroke-width="1.5" marker-end="url(#arrow)"/>
+      <rect x="78" y="60" width="144" height="57" rx="4" fill="#e4e7c9"/><rect x="338" y="60" width="144" height="57" rx="4" fill="#e9af7e"/>
+      <text x="150" y="85" fill="#17271d" font-size="18" font-weight="bold">Debian</text><text x="150" y="104" fill="#3d4b37" font-size="12">bash · mawk</text>
+      <text x="410" y="85" fill="#17271d" font-size="18" font-weight="bold">Arch</text><text x="410" y="104" fill="#583923" font-size="12">jq</text>
+      <rect x="86" y="180" width="388" height="91" rx="5" fill="#27382b" stroke="#78886a"/>
+      <text x="280" y="204" class="fig-meta">GRAFT ENVIRONMENT</text>
+      <rect x="107" y="220" width="206" height="32" rx="3" fill="#3c503a"/><rect x="324" y="220" width="130" height="32" rx="3" fill="#553f2e"/>
+      <text x="210" y="241" fill="#f1f2d7" font-size="14">compose</text><text x="389" y="241" fill="#ffe0c6" font-size="14">isolate</text>
+      <rect x="176" y="314" width="208" height="42" rx="4" fill="#c8d6af"/>
+      <text x="280" y="340" fill="#17271d" font-size="14" font-weight="bold">YOUR SHELL ↗</text>
+    </g>
+  </svg>
+  <figcaption>One shell. Explicit boundaries.</figcaption>
+</figure>
+    </section>
+    <div class="wrap registry"><span>PACKAGE SOURCES</span><ul><li>Debian</li><li>Ubuntu</li><li>Arch</li><li>CachyOS</li><li>Alpine</li><li>Nix</li></ul></div>
+    <section class="wrap section" id="how-it-works" aria-labelledby="flow-title">
+      <div class="section-title"><p class="kicker">01 / How it works</p><h2 id="flow-title">From recipe to shell.</h2><p>Your configuration describes the environment. Graft resolves how to assemble it.</p></div>
+      <ol class="steps"><li><span class="step-no">01</span><h3>Declare</h3><p>Write a <code>.graft</code> recipe. The type checker catches incompatible package domains in a single environment.</p></li><li><span class="step-no">02</span><h3>Resolve & pin</h3><p>Resolve packages from upstream registries and record the selection in <code>graft.lock</code>.</p></li><li><span class="step-no">03</span><h3>Run</h3><p>Reuse files from the content-addressed store in an FHS environment. No binary rewriting in this path.</p></li></ol>
+    </section>
+    <section class="lab" id="abi-lab" aria-labelledby="lab-title">
+      <div class="wrap lab-grid">
+        <div class="section-title"><p class="kicker">02 / ABI lab</p><h2 id="lab-title">Two distros. One workflow.</h2><p>Try combining Debian’s <code>bash</code> with Arch’s <code>jq</code>. Graft distinguishes sharing a runtime from invoking an isolated tool.</p><a class="text-link" href="https://github.com/graft-os/graft/blob/main/examples/cross_distro.graft">Open the complete source example ↗</a></div>
+        <div class="lab-card" data-lab>
+          <div class="lab-tabs" data-lab-tabs role="group" hidden aria-label="Choose how Arch jq is added"><button type="button" data-select="0" aria-controls="outcome-0">Same runtime</button><button type="button" data-select="1" aria-controls="outcome-1">Isolated tool</button></div>
+          <article class="outcome" id="outcome-0" data-outcome="0"><p class="verdict reject">× Rejected by the type rule</p><pre><code>let broken = compose [ debian.bash, arch.jq ]</code></pre><p>Debian and Arch belong to different ABI domains. One compose call cannot mix their packages.</p></article><article class="outcome" id="outcome-1" data-outcome="1"><p class="verdict pass">✓ Accepted by the type rule</p><pre><code>let default = shell {
+  env = compose debian.{ bash, coreutils, mawk },
+  tools = [ isolate arch.jq ],
+}</code></pre><p>Debian forms the base. Isolate wraps Arch jq as a separate app your shell can invoke.</p></article>
+          <p class="lab-note">Illustrates Graft’s type rule. No commands run in your browser.</p>
+        </div>
+      </div>
+    </section>
+    <section class="wrap section quick" id="quickstart" aria-labelledby="quick-title">
+      <div class="section-title"><p class="kicker">03 / Quick start</p><h2 id="quick-title">Start with a check.</h2><p>On x86-64 Linux, use Git and Rust 1.85 or later. Cargo may download build dependencies. The check does not fetch distro packages or install Graft.</p></div>
+      <ol class="commands"><li><span class="step-no">01</span><div><h3>Check the example</h3><p>Clone the repository and verify the included recipe.</p></div><div class="command"><div class="command-head"><span>Command / 1</span><button type="button" data-copy aria-label="Copy: Check the example" hidden>Copy</button></div><pre tabindex="0"><code>git clone https://github.com/graft-os/graft.git
+cd graft
+cargo run --locked -- check examples/devshell.graft</code></pre></div></li><li><span class="step-no">02</span><div><h3>Run a tool</h3><p>Try Debian’s jq. This step can fetch distro packages.</p></div><div class="command"><div class="command-head"><span>Command / 2</span><button type="button" data-copy aria-label="Copy: Run a tool" hidden>Copy</button></div><pre tabindex="0"><code>cargo run --locked -- run 'debian#jq' -- --version</code></pre></div></li><li><span class="step-no">03</span><div><h3>Enter a shell</h3><p>Load the environment from the same example. Type <code>exit</code> to leave.</p></div><div class="command"><div class="command-head"><span>Command / 3</span><button type="button" data-copy aria-label="Copy: Enter a shell" hidden>Copy</button></div><pre tabindex="0"><code>cargo run --locked -- develop examples/devshell.graft</code></pre></div></li></ol>
+      <div class="closing"><a class="text-link" href="https://github.com/graft-os/graft/tree/main/examples">Browse all examples ↗</a><p>Graft is a package manager, not a Linux installer.</p></div>
+    </section>
+  </main>
+  <footer><div class="wrap foot-grid"><div><a href="#top" class="brand">graft</a><p>Open source · Apache-2.0</p></div><nav aria-label="Project links"><a href="https://github.com/graft-os/graft/blob/main/docs/language.md">Language reference</a><a href="https://github.com/graft-os/graft">GitHub ↗</a><a href="#top">Back to top ↑</a></nav></div></footer>
+  <div class="toast" role="status" aria-live="polite"></div>
 </body>
 </html>
