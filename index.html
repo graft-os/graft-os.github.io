@@ -15,7 +15,20 @@
   />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://graft-os.github.io/" />
+  <meta name="color-scheme" content="light dark" />
   <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+  <script>
+    (() => {
+      try {
+        const stored = localStorage.getItem("graft-theme");
+        const prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+        const theme = stored === "dark" || stored === "light" ? stored : prefersDark ? "dark" : "light";
+        document.documentElement.setAttribute("data-theme", theme);
+      } catch {
+        document.documentElement.setAttribute("data-theme", "light");
+      }
+    })();
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
@@ -32,6 +45,7 @@
 
   <!-- Custom precision cursor follower -->
   <div class="cursor-ring" id="cursor-ring" aria-hidden="true">
+    <span class="cursor-orbit" aria-hidden="true"></span>
     <span class="cursor-label" id="cursor-label"></span>
   </div>
   <div class="cursor-dot" id="cursor-dot" aria-hidden="true"></div>
@@ -55,6 +69,23 @@
       </nav>
 
       <div class="header-actions">
+        <button
+          type="button"
+          class="theme-toggle"
+          id="theme-toggle"
+          aria-label="Switch to dark mode"
+          aria-pressed="false"
+          title="Toggle light / dark theme"
+          data-cursor="DARK"
+        >
+          <svg class="theme-icon icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+          </svg>
+          <svg class="theme-icon icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </button>
         <button
           type="button"
           class="fx-toggle"

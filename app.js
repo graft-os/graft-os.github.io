@@ -785,12 +785,92 @@ let labels = ports
   }
 
   /* ==========================================================================
-     Mouse-Following Effects Suite:
-     1. Dual-layer precision dot + spring-lagged contextual reticle
-     2. Ambient glow + blueprint grid reveal + card border spotlights
-     3. Magnetic CTA buttons
-     4. Interactive Graft Node-Graph Canvas + luminous filaments + comet trail
+     Theme Manager (Light / Dark with System Sync & Persistence)
      ========================================================================== */
+
+  function getActiveTheme() {
+    return document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light";
+  }
+
+  function initTheme() {
+    const toggleBtn = document.getElementById("theme-toggle");
+    const media = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
+    let transitionTimer = null;
+
+    function syncButton(theme) {
+      if (!toggleBtn) return;
+      const isDark = theme === "dark";
+      toggleBtn.setAttribute("aria-pressed", String(isDark));
+      toggleBtn.setAttribute("aria-label", isDark ? "Switch to light mode" : "Switch to dark mode");
+      toggleBtn.setAttribute("title", isDark ? "Switch to light mode" : "Switch to dark mode");
+      toggleBtn.setAttribute("data-cursor", isDark ? "LIGHT" : "DARK");
+    }
+
+    function applyTheme(theme, { persist = false, animate = false, announce = false } = {}) {
+      if (animate) {
+        document.documentElement.classList.add("theme-transitioning");
+        clearTimeout(transitionTimer);
+        transitionTimer = setTimeout(() => {
+          document.documentElement.classList.remove("theme-transitioning");
+        }, 320);
+      }
+
+      document.documentElement.setAttribute("data-theme", theme);
+      syncButton(theme);
+
+      if (persist) {
+        try {
+          localStorage.setItem("graft-theme", theme);
+        } catch {
+          // Ignore storage restrictions
+        }
+      }
+
+      window.dispatchEvent(new CustomEvent("graft:themechange", { detail: { theme } }));
+      if (announce) {
+        showToast(theme === "dark" ? "Dark mode enabled" : "Light mode enabled");
+      }
+    }
+
+    syncButton(getActiveTheme());
+
+    if (toggleBtn) {
+      toggleBtn.addEventListener("click", () => {
+        const next = getActiveTheme() === "dark" ? "light" : "dark";
+        applyTheme(next, { persist: true, animate: true, announce: true });
+      });
+    }
+
+    if (media && typeof media.addEventListener === "function") {
+      media.addEventListener("change", (e) => {
+        try {
+          if (localStorage.getItem("graft-theme")) return;
+        } catch {
+          // Ignore storage restrictions
+        }
+        applyTheme(e.matches ? "dark" : "light", { persist: false, animate: true });
+      });
+    }
+  }
+
+  /* ==========================================================================
+     Mouse-Following Effects Suite:
+     1. Zero-lag dot + dt-normalized spring-damper reticle with orbital ticks
+     2. Adaptive tinting (distro colors, semantic states, code text-mode fade)
+     3. Theme-aware Graft Node-Graph Canvas + curved filaments + siphon packets
+     4. Smooth quadratic comet ribbon + node-repelling click shockwaves
+     5. Spring-smoothed magnetic CTAs + scroll-aware card spotlights
+     ========================================================================== */
+
+  function hexToRgbTuple(hex) {
+    if (!hex) return null;
+    const cleaned = hex.trim().replace("#", "");
+    if (!/^[0-9a-fA-F]{6}$/.test(cleaned)) return null;
+    const r = parseInt(cleaned.slice(0, 2), 16);
+    const g = parseInt(cleaned.slice(2, 4), 16);
+    const b = parseInt(cleaned.slice(4, 6), 16);
+    return `${r}, ${g}, ${b}`;
+  }
 
   function initMouseEffects() {
     const canvas = document.getElementById("graft-canvas");
@@ -809,26 +889,60 @@ let labels = ports
     }
 
     let fxEnabled = !reducedMotion;
-    function applyFxState() {
-      document.body.classList.toggle("fx-enabled", fxEnabled);
-      if (fxToggle) {
-        fxToggle.setAttribute("aria-pressed", String(fxEnabled));
-      }
-      if (!fxEnabled && ctx && canvas) {
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
-      }
-    }
-    applyFxState();
-
-    if (fxToggle) {
-      fxToggle.addEventListener("click", () => {
-        fxEnabled = !fxEnabled;
-        applyFxState();
-        showToast(fxEnabled ? "Cursor FX enabled" : "Cursor FX paused");
-      });
+    try {
+      const savedFx = localStorage.getItem("graft-fx");
+      if (savedFx === "on") fxEnabled = true;
+      else if (savedFx === "off") fxEnabled = false;
+    } catch {
+      // Ignore storage restrictions
     }
 
-    // Pointer tracking state
+    const PALETTES = {
+      light: {
+        accent: "37, 99, 235",
+        fast: "79, 70, 229",
+        link: "37, 99, 235",
+        linkAlpha: 0.14,
+        filamentAlpha: 0.44,
+        nodeBaseAlpha: 0.25,
+        nodeNearAlpha: 0.68,
+        trailAlpha: 0.36,
+        halo: false,
+        nodes: [
+          "37, 99, 235",  // Cobalt blue (weighted)
+          "37, 99, 235",  // Cobalt blue
+          "79, 70, 229",  // Indigo
+          "2, 132, 199",  // Sky blue
+          "71, 85, 105",  // Slate ink
+          "225, 29, 72",  // Debian rose
+          "217, 119, 6",  // Rust amber
+        ],
+      },
+      dark: {
+        accent: "96, 165, 250",
+        fast: "129, 140, 248",
+        link: "96, 165, 250",
+        linkAlpha: 0.19,
+        filamentAlpha: 0.56,
+        nodeBaseAlpha: 0.32,
+        nodeNearAlpha: 0.68,
+        trailAlpha: 0.44,
+        halo: true,
+        nodes: [
+          "96, 165, 250",  // Luminous cobalt (weighted)
+          "56, 189, 248",  // Electric sky
+          "129, 140, 248", // Soft indigo
+          "52, 211, 153",  // Emerald
+          "148, 163, 184", // Silver slate
+          "251, 113, 133", // Debian rose
+          "251, 191, 36",  // Rust amber
+        ],
+      },
+    };
+
+    let palette = PALETTES[getActiveTheme()];
+
+    // Pointer & spring states
     const pointer = {
       x: window.innerWidth * 0.5,
       y: window.innerHeight * 0.35,
@@ -838,40 +952,57 @@ let labels = ports
       pressed: false,
     };
 
-    const smoothRing = { x: pointer.x, y: pointer.y };
+    const ringState = {
+      x: pointer.x,
+      y: pointer.y,
+      vx: 0,
+      vy: 0,
+      stretch: 1,
+      angle: 0,
+    };
+
     const smoothAmbient = { x: pointer.x, y: pointer.y };
+
+    let activeTintHex = null;
+    let activeTintRgb = null;
+    let activeMagneticEl = null;
+    let spotlightsDirty = false;
+    let hoverDirty = false;
 
     // Canvas sizing & Graft ecosystem nodes
     let width = window.innerWidth;
     let height = window.innerHeight;
     let dpr = Math.min(window.devicePixelRatio || 1, 2);
 
-    const DISTRO_COLORS = [
-      "37, 99, 235",   // Cobalt blue (weighted)
-      "37, 99, 235",   // Cobalt blue
-      "79, 70, 229",   // Indigo
-      "2, 132, 199",   // Sky blue
-      "71, 85, 105",   // Slate ink
-      "225, 29, 72",   // Debian rose
-      "217, 119, 6",   // Rust amber
-    ];
-
     const nodes = [];
     const trail = [];
     const sparks = [];
+    const shockwaves = [];
+
+    function syncNodeColors() {
+      for (let i = 0; i < nodes.length; i++) {
+        nodes[i].color = palette.nodes[i % palette.nodes.length];
+      }
+    }
 
     function createNodes() {
       nodes.length = 0;
-      const count = Math.max(24, Math.min(54, Math.floor((width * height) / 28000)));
+      const count = Math.max(26, Math.min(56, Math.floor((width * height) / 27000)));
       for (let i = 0; i < count; i++) {
+        const baseVx = (Math.random() - 0.5) * 24;
+        const baseVy = (Math.random() - 0.5) * 24;
         nodes.push({
           x: Math.random() * width,
           y: Math.random() * height,
-          vx: (Math.random() - 0.5) * 0.38,
-          vy: (Math.random() - 0.5) * 0.38,
-          r: 1.8 + Math.random() * 2.1,
-          color: DISTRO_COLORS[i % DISTRO_COLORS.length],
+          vx: baseVx,
+          vy: baseVy,
+          baseVx,
+          baseVy,
+          r: 1.7 + Math.random() * 2.1,
+          color: palette.nodes[i % palette.nodes.length],
           phase: Math.random() * Math.PI * 2,
+          packetPhase: Math.random(),
+          packetSpeed: 0.45 + Math.random() * 0.4,
         });
       }
     }
@@ -890,56 +1021,107 @@ let labels = ports
     resizeCanvas();
     window.addEventListener("resize", resizeCanvas);
 
-    // Spawn luminous trail & click burst sparks
+    window.addEventListener("graft:themechange", (e) => {
+      const theme = e.detail && e.detail.theme === "dark" ? "dark" : "light";
+      palette = PALETTES[theme];
+      syncNodeColors();
+      if (pointer.active && fxEnabled) {
+        hoverDirty = true;
+      }
+    });
+
+    // Spawn luminous trail point & click shockwave burst
     function spawnTrailPoint(x, y, speed) {
+      const color = activeTintRgb || (speed > 26 ? palette.fast : palette.accent);
       trail.push({
         x,
         y,
         life: 1,
-        radius: Math.min(4.6, 1.8 + speed * 0.055),
-        color: speed > 26 ? "79, 70, 229" : "37, 99, 235",
+        radius: Math.min(4.8, 1.8 + speed * 0.055),
+        color,
       });
-      if (trail.length > 34) {
+      if (trail.length > 36) {
         trail.shift();
       }
     }
 
     function spawnClickBurst(x, y) {
-      // DOM ring ripple
+      const rippleColor = activeTintHex
+        ? activeTintHex
+        : `rgba(${palette.accent}, 0.8)`;
+
+      // Primary DOM ring ripple + subtle delayed echo
       const ripple = document.createElement("div");
       ripple.className = "click-ripple";
       ripple.style.left = `${x}px`;
       ripple.style.top = `${y}px`;
+      ripple.style.setProperty("--ripple-color", rippleColor);
       document.body.appendChild(ripple);
-      setTimeout(() => ripple.remove(), 600);
+      setTimeout(() => ripple.remove(), 620);
 
-      // Canvas graft sparks
-      for (let i = 0; i < 14; i++) {
-        const angle = (Math.PI * 2 * i) / 14 + (Math.random() - 0.5) * 0.3;
-        const speed = 1.6 + Math.random() * 3.4;
+      const echo = document.createElement("div");
+      echo.className = "click-ripple is-echo";
+      echo.style.left = `${x}px`;
+      echo.style.top = `${y}px`;
+      echo.style.setProperty("--ripple-color", rippleColor);
+      document.body.appendChild(echo);
+      setTimeout(() => echo.remove(), 760);
+
+      // Canvas shockwave ring
+      const sparkPrimary = activeTintRgb || palette.accent;
+      shockwaves.push({
+        x,
+        y,
+        r: 12,
+        maxR: 155,
+        life: 1,
+        color: sparkPrimary,
+      });
+
+      // Radial repulsion impulse on nearby constellation nodes
+      const blastRadius = 230;
+      for (let i = 0; i < nodes.length; i++) {
+        const n = nodes[i];
+        const dx = n.x - x;
+        const dy = n.y - y;
+        const dist = Math.hypot(dx, dy);
+        if (dist > 1 && dist < blastRadius) {
+          const force = (1 - dist / blastRadius) * 210;
+          n.vx += (dx / dist) * force;
+          n.vy += (dy / dist) * force;
+        }
+      }
+
+      // Canvas directional streak sparks
+      const sparkCount = 16;
+      for (let i = 0; i < sparkCount; i++) {
+        const angle = (Math.PI * 2 * i) / sparkCount + (Math.random() - 0.5) * 0.28;
+        const speed = 110 + Math.random() * 210;
         sparks.push({
           x,
           y,
+          px: x,
+          py: y,
           vx: Math.cos(angle) * speed,
           vy: Math.sin(angle) * speed,
           life: 1,
-          r: 1.5 + Math.random() * 1.8,
-          color: i % 3 === 0 ? "79, 70, 229" : "37, 99, 235",
+          r: 1.4 + Math.random() * 1.8,
+          color: i % 3 === 0 ? palette.fast : sparkPrimary,
         });
       }
     }
 
-    // Update spotlight cards on pointermove
+    // Update spotlight cards cleanly (invoked on rAF when pointer/scroll changes)
     const spotlightCards = document.querySelectorAll(".spotlight-card");
     function updateCardSpotlights(clientX, clientY) {
       for (let i = 0; i < spotlightCards.length; i++) {
         const card = spotlightCards[i];
         const rect = card.getBoundingClientRect();
         if (
-          clientX >= rect.left - 180 &&
-          clientX <= rect.right + 180 &&
-          clientY >= rect.top - 180 &&
-          clientY <= rect.bottom + 180
+          clientX >= rect.left - 200 &&
+          clientX <= rect.right + 200 &&
+          clientY >= rect.top - 200 &&
+          clientY <= rect.bottom + 200
         ) {
           card.style.setProperty("--mx", `${clientX - rect.left}px`);
           card.style.setProperty("--my", `${clientY - rect.top}px`);
@@ -947,15 +1129,60 @@ let labels = ports
       }
     }
 
-    // Contextual reticle label & hover state
+    function clearCursorTint() {
+      activeTintHex = null;
+      activeTintRgb = null;
+      if (ring) {
+        ring.style.removeProperty("--cursor-tint");
+        ring.classList.remove("is-tinted");
+      }
+      if (dot) {
+        dot.style.removeProperty("--cursor-tint");
+      }
+    }
+
+    // Contextual reticle label, semantic color, distro tint & text-selection mode
     function updateHoverState(target) {
       if (!ring || !dot || !labelEl) return;
-      const interactive =
-        target && typeof target.closest === "function"
-          ? target.closest("[data-cursor], a, button")
-          : null;
+
+      const el = target && target.nodeType === 1 ? target : null;
+      const interactive = el ? el.closest("[data-cursor], a, button") : null;
+      const inCodeText = !!(
+        el &&
+        el.closest("pre, .code-block, .terminal-output, input, textarea") &&
+        !el.closest("a, button")
+      );
+
+      activeMagneticEl = el ? el.closest(".magnetic") : null;
+
+      if (inCodeText) {
+        clearCursorTint();
+        ring.classList.remove(
+          "is-hovering",
+          "has-label",
+          "is-amber",
+          "is-danger",
+          "is-ok"
+        );
+        ring.classList.add("is-text");
+        dot.classList.remove("is-hovering");
+        dot.classList.add("is-text");
+        labelEl.textContent = "";
+        return;
+      }
+
+      ring.classList.remove("is-text");
+      dot.classList.remove("is-text");
+
       if (!interactive) {
-        ring.classList.remove("is-hovering", "has-label", "is-amber", "is-danger");
+        clearCursorTint();
+        ring.classList.remove(
+          "is-hovering",
+          "has-label",
+          "is-amber",
+          "is-danger",
+          "is-ok"
+        );
         dot.classList.remove("is-hovering");
         labelEl.textContent = "";
         return;
@@ -965,11 +1192,45 @@ let labels = ports
       ring.classList.add("is-hovering");
       dot.classList.add("is-hovering");
 
-      ring.classList.toggle("is-danger", customLabel === "ERROR");
-      ring.classList.toggle(
-        "is-amber",
-        customLabel === "AUR" || customLabel === "COPY" || customLabel === "RUN"
-      );
+      // Check for distro registry card tint (--dot CSS variable)
+      const regDot = interactive.classList.contains("registry-card")
+        ? interactive.querySelector(".reg-dot")
+        : null;
+      const dotHex = regDot ? regDot.style.getPropertyValue("--dot").trim() : "";
+
+      if (dotHex) {
+        activeTintHex = dotHex;
+        activeTintRgb = hexToRgbTuple(dotHex);
+        ring.style.setProperty("--cursor-tint", dotHex);
+        dot.style.setProperty("--cursor-tint", dotHex);
+        ring.classList.add("is-tinted");
+        ring.classList.remove("is-danger", "is-amber", "is-ok");
+      } else {
+        clearCursorTint();
+        const isDanger = customLabel === "ERROR";
+        const isOk = customLabel === "SAFE";
+        const isAmber =
+          customLabel === "AUR" || customLabel === "COPY" || customLabel === "RUN";
+
+        ring.classList.toggle("is-danger", isDanger);
+        ring.classList.toggle("is-ok", isOk);
+        ring.classList.toggle("is-amber", isAmber);
+
+        const dark = getActiveTheme() === "dark";
+        if (isDanger) {
+          activeTintHex = dark ? "#fb7185" : "#e11d48";
+          activeTintRgb = dark ? "251, 113, 133" : "225, 29, 72";
+          dot.style.setProperty("--cursor-tint", activeTintHex);
+        } else if (isOk) {
+          activeTintHex = dark ? "#34d399" : "#059669";
+          activeTintRgb = dark ? "52, 211, 153" : "5, 150, 105";
+          dot.style.setProperty("--cursor-tint", activeTintHex);
+        } else if (isAmber) {
+          activeTintHex = dark ? "#fbbf24" : "#d97706";
+          activeTintRgb = dark ? "251, 191, 36" : "217, 119, 6";
+          dot.style.setProperty("--cursor-tint", activeTintHex);
+        }
+      }
 
       if (customLabel) {
         labelEl.textContent = customLabel;
@@ -980,21 +1241,55 @@ let labels = ports
       }
     }
 
-    // Magnetic CTA pull
-    document.querySelectorAll(".magnetic").forEach((el) => {
-      el.addEventListener("pointermove", (e) => {
+    // Spring-smoothed magnetic CTA buttons
+    const magneticItems = Array.from(document.querySelectorAll(".magnetic")).map((el) => ({
+      el,
+      tx: 0,
+      ty: 0,
+      cx: 0,
+      cy: 0,
+      active: false,
+    }));
+
+    magneticItems.forEach((item) => {
+      item.el.addEventListener("pointermove", (e) => {
         if (!fxEnabled || !finePointer) return;
-        const rect = el.getBoundingClientRect();
+        const rect = item.el.getBoundingClientRect();
         const dx = (e.clientX - (rect.left + rect.width / 2)) / (rect.width / 2);
         const dy = (e.clientY - (rect.top + rect.height / 2)) / (rect.height / 2);
-        el.style.transform = `translate3d(${(dx * 6).toFixed(2)}px, ${(dy * 5).toFixed(2)}px, 0)`;
+        item.tx = dx * 7;
+        item.ty = dy * 5.5;
+        item.active = true;
+        item.el.classList.add("is-magnetized");
       });
-      el.addEventListener("pointerleave", () => {
-        el.style.transform = "";
+      item.el.addEventListener("pointerleave", () => {
+        item.tx = 0;
+        item.ty = 0;
+        item.active = false;
       });
     });
 
-    // Global pointer listeners
+    function resetMagneticButtons() {
+      magneticItems.forEach((item) => {
+        item.tx = 0;
+        item.ty = 0;
+        item.cx = 0;
+        item.cy = 0;
+        item.active = false;
+        item.el.style.transform = "";
+        item.el.classList.remove("is-magnetized");
+      });
+    }
+
+    function hideCursorVisuals() {
+      pointer.active = false;
+      activeMagneticEl = null;
+      if (dot) dot.classList.remove("visible");
+      if (ring) ring.classList.remove("visible");
+      if (ambient) ambient.classList.remove("visible");
+    }
+
+    // Global pointer & scroll listeners
     window.addEventListener(
       "pointermove",
       (e) => {
@@ -1005,11 +1300,22 @@ let labels = ports
         pointer.vy = dy;
         pointer.x = e.clientX;
         pointer.y = e.clientY;
+        const wasInactive = !pointer.active;
         pointer.active = true;
 
         if (!fxEnabled) return;
 
-        // Instant precision dot
+        // Snap reticle smoothly to pointer on first entry so it doesn't fly across screen
+        if (wasInactive) {
+          ringState.x = pointer.x;
+          ringState.y = pointer.y;
+          ringState.vx = 0;
+          ringState.vy = 0;
+          smoothAmbient.x = pointer.x;
+          smoothAmbient.y = pointer.y;
+        }
+
+        // Instant zero-lag precision dot
         if (dot && finePointer) {
           dot.classList.add("visible");
           dot.style.transform = `translate3d(${pointer.x}px, ${pointer.y}px, 0)`;
@@ -1030,8 +1336,18 @@ let labels = ports
           spawnTrailPoint(pointer.x, pointer.y, speed);
         }
 
-        updateCardSpotlights(pointer.x, pointer.y);
+        spotlightsDirty = true;
         updateHoverState(e.target);
+      },
+      { passive: true }
+    );
+
+    window.addEventListener(
+      "scroll",
+      () => {
+        if (!fxEnabled || !pointer.active) return;
+        spotlightsDirty = true;
+        hoverDirty = true;
       },
       { passive: true }
     );
@@ -1050,63 +1366,174 @@ let labels = ports
       if (dot) dot.classList.remove("is-pressed");
     });
 
-    document.addEventListener("pointerleave", () => {
-      pointer.active = false;
-      if (dot) dot.classList.remove("visible");
-      if (ring) ring.classList.remove("visible");
-      if (ambient) ambient.classList.remove("visible");
+    document.addEventListener("pointerleave", hideCursorVisuals);
+    window.addEventListener("blur", hideCursorVisuals);
+
+    // Smart animation loop lifecycle (pauses cleanly when FX disabled or tab hidden)
+    let rafId = null;
+    let lastTime = performance.now();
+    let tick = 0;
+
+    function startLoop() {
+      if (rafId !== null || !fxEnabled || document.hidden) return;
+      lastTime = performance.now();
+      rafId = requestAnimationFrame(animate);
+    }
+
+    function stopLoop() {
+      if (rafId !== null) {
+        cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+    }
+
+    function applyFxState() {
+      document.body.classList.toggle("fx-enabled", fxEnabled);
+      if (fxToggle) {
+        fxToggle.setAttribute("aria-pressed", String(fxEnabled));
+      }
+      if (fxEnabled) {
+        startLoop();
+      } else {
+        stopLoop();
+        resetMagneticButtons();
+        if (ctx && canvas) {
+          ctx.clearRect(0, 0, width, height);
+        }
+      }
+    }
+    applyFxState();
+
+    if (fxToggle) {
+      fxToggle.addEventListener("click", () => {
+        fxEnabled = !fxEnabled;
+        try {
+          localStorage.setItem("graft-fx", fxEnabled ? "on" : "off");
+        } catch {
+          // Ignore storage restrictions
+        }
+        applyFxState();
+        showToast(fxEnabled ? "Cursor FX enabled" : "Cursor FX paused");
+      });
+    }
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) {
+        stopLoop();
+      } else if (fxEnabled) {
+        startLoop();
+      }
     });
 
-    // Main 60/120fps animation loop
-    let tick = 0;
-    function animate() {
-      requestAnimationFrame(animate);
-      if (!fxEnabled) return;
+    // Main frame-rate independent animation loop
+    function animate(now) {
+      rafId = null;
+      if (!fxEnabled || document.hidden) return;
+      rafId = requestAnimationFrame(animate);
 
-      tick += 0.016;
+      const dt = Math.min(Math.max((now - lastTime) / 1000, 0.001), 0.05);
+      lastTime = now;
+      tick += dt;
 
-      // 1. Smoothly interpolate outer cursor reticle & ambient glow
-      smoothRing.x += (pointer.x - smoothRing.x) * 0.18;
-      smoothRing.y += (pointer.y - smoothRing.y) * 0.18;
+      // Refresh deferred card spotlights & scroll hover target without layout thrash
+      if (spotlightsDirty && pointer.active) {
+        spotlightsDirty = false;
+        updateCardSpotlights(pointer.x, pointer.y);
+      }
+      if (hoverDirty && pointer.active) {
+        hoverDirty = false;
+        const under = document.elementFromPoint(pointer.x, pointer.y);
+        updateHoverState(under);
+      }
 
-      smoothAmbient.x += (pointer.x - smoothAmbient.x) * 0.09;
-      smoothAmbient.y += (pointer.y - smoothAmbient.y) * 0.09;
+      // 1. Update spring-smoothed magnetic buttons
+      const magEase = 1 - Math.exp(-16 * dt);
+      for (let i = 0; i < magneticItems.length; i++) {
+        const item = magneticItems[i];
+        if (
+          item.active ||
+          Math.abs(item.cx) > 0.03 ||
+          Math.abs(item.cy) > 0.03
+        ) {
+          item.cx += (item.tx - item.cx) * magEase;
+          item.cy += (item.ty - item.cy) * magEase;
+          if (!item.active && Math.abs(item.cx) <= 0.03 && Math.abs(item.cy) <= 0.03) {
+            item.cx = 0;
+            item.cy = 0;
+            item.el.style.transform = "";
+            item.el.classList.remove("is-magnetized");
+          } else {
+            item.el.style.transform = `translate3d(${item.cx.toFixed(2)}px, ${item.cy.toFixed(2)}px, 0)`;
+          }
+        }
+      }
+
+      // 2. Spring-damper reticle physics (subtle magnetic bias toward active CTA center)
+      let targetX = pointer.x;
+      let targetY = pointer.y;
+      if (activeMagneticEl && pointer.active) {
+        const rect = activeMagneticEl.getBoundingClientRect();
+        const cx = rect.left + rect.width / 2;
+        const cy = rect.top + rect.height / 2;
+        targetX = pointer.x + (cx - pointer.x) * 0.22;
+        targetY = pointer.y + (cy - pointer.y) * 0.22;
+      }
+
+      const stiffness = 210;
+      const damping = 24;
+      const ax = (targetX - ringState.x) * stiffness - ringState.vx * damping;
+      const ay = (targetY - ringState.y) * stiffness - ringState.vy * damping;
+      ringState.vx += ax * dt;
+      ringState.vy += ay * dt;
+      ringState.x += ringState.vx * dt;
+      ringState.y += ringState.vy * dt;
+
+      const ambientEase = 1 - Math.exp(-6.5 * dt);
+      smoothAmbient.x += (pointer.x - smoothAmbient.x) * ambientEase;
+      smoothAmbient.y += (pointer.y - smoothAmbient.y) * ambientEase;
 
       if (ring && finePointer && pointer.active) {
-        const lagX = pointer.x - smoothRing.x;
-        const lagY = pointer.y - smoothRing.y;
-        const lagSpeed = Math.min(28, Math.hypot(lagX, lagY));
-        const angle = Math.atan2(lagY, lagX);
-        const isHover = ring.classList.contains("is-hovering");
-        const stretch = isHover ? 1 : 1 + lagSpeed * 0.008;
-        const squash = isHover ? 1 : 1 / stretch;
-        ring.style.transform = `translate3d(${smoothRing.x.toFixed(2)}px, ${smoothRing.y.toFixed(2)}px, 0) rotate(${angle.toFixed(3)}rad) scale(${stretch.toFixed(3)}, ${squash.toFixed(3)}) rotate(${(-angle).toFixed(3)}rad)`;
+        const speed = Math.hypot(ringState.vx, ringState.vy);
+        const isHover = ring.classList.contains("is-hovering") || ring.classList.contains("is-text");
+        const targetStretch = isHover ? 1 : 1 + Math.min(0.28, speed * 0.00024);
+        const stretchEase = 1 - Math.exp(-18 * dt);
+        ringState.stretch += (targetStretch - ringState.stretch) * stretchEase;
+        if (speed > 18) {
+          ringState.angle = Math.atan2(ringState.vy, ringState.vx);
+        }
+        const squash = 1 / ringState.stretch;
+        ring.style.transform = `translate3d(${ringState.x.toFixed(2)}px, ${ringState.y.toFixed(2)}px, 0) rotate(${ringState.angle.toFixed(3)}rad) scale(${ringState.stretch.toFixed(3)}, ${squash.toFixed(3)}) rotate(${(-ringState.angle).toFixed(3)}rad)`;
       }
 
       if (ambient && pointer.active) {
         ambient.style.transform = `translate3d(${smoothAmbient.x.toFixed(1)}px, ${smoothAmbient.y.toFixed(1)}px, 0)`;
       }
 
-      // 2. Draw Graft constellation, cursor filaments, comet trail & sparks
+      // 3. Draw Graft constellation, curved filaments, siphon packets, comet ribbon & sparks
       if (!ctx) return;
       ctx.clearRect(0, 0, width, height);
 
-      // Update & draw drifting distro/CAS nodes
-      const graftRadius = 210;
-      const linkRadius = 128;
+      const graftRadius = 225;
+      const linkRadius = 132;
+      const velocityRecover = 1 - Math.exp(-3.2 * dt);
+      const cursorColor = activeTintRgb || palette.accent;
 
+      // Update drifting distro/CAS nodes
       for (let i = 0; i < nodes.length; i++) {
         const n = nodes[i];
-        n.x += n.vx;
-        n.y += n.vy;
+        n.vx += (n.baseVx - n.vx) * velocityRecover;
+        n.vy += (n.baseVy - n.vy) * velocityRecover;
+        n.x += n.vx * dt;
+        n.y += n.vy * dt;
+        n.packetPhase = (n.packetPhase + n.packetSpeed * dt) % 1;
 
-        // Soft attraction toward cursor ("grafting" gravity)
+        // Soft gravitational "grafting" pull toward cursor
         if (pointer.active) {
-          const dx = smoothRing.x - n.x;
-          const dy = smoothRing.y - n.y;
+          const dx = ringState.x - n.x;
+          const dy = ringState.y - n.y;
           const dist = Math.hypot(dx, dy);
-          if (dist < graftRadius && dist > 26) {
-            const pull = (1 - dist / graftRadius) * 0.022;
+          if (dist < graftRadius && dist > 28) {
+            const pull = (1 - dist / graftRadius) * 1.45 * dt;
             n.x += dx * pull;
             n.y += dy * pull;
           }
@@ -1119,16 +1546,16 @@ let labels = ports
         if (n.y > height + 30) n.y = -30;
       }
 
-      // Node-to-node faint lattice links
+      // Node-to-node subtle CAS lattice links
+      ctx.lineWidth = 0.9;
       for (let i = 0; i < nodes.length; i++) {
         const a = nodes[i];
         for (let j = i + 1; j < nodes.length; j++) {
           const b = nodes[j];
           const dist = Math.hypot(a.x - b.x, a.y - b.y);
           if (dist < linkRadius) {
-            const alpha = (1 - dist / linkRadius) * 0.14;
-            ctx.strokeStyle = `rgba(37, 99, 235, ${alpha.toFixed(3)})`;
-            ctx.lineWidth = 0.9;
+            const alpha = (1 - dist / linkRadius) * palette.linkAlpha;
+            ctx.strokeStyle = `rgba(${palette.link}, ${alpha.toFixed(3)})`;
             ctx.beginPath();
             ctx.moveTo(a.x, a.y);
             ctx.lineTo(b.x, b.y);
@@ -1137,29 +1564,44 @@ let labels = ports
         }
       }
 
-      // Cursor-to-node curved graft filaments
+      // Cursor-to-node curved graft filaments + animated siphon data packets
       if (pointer.active) {
         for (let i = 0; i < nodes.length; i++) {
           const n = nodes[i];
-          const dx = smoothRing.x - n.x;
-          const dy = smoothRing.y - n.y;
+          const dx = ringState.x - n.x;
+          const dy = ringState.y - n.y;
           const dist = Math.hypot(dx, dy);
           if (dist < graftRadius) {
             const t = 1 - dist / graftRadius;
-            const alpha = t * 0.42;
-            const midX = (n.x + smoothRing.x) * 0.5 + Math.sin(tick + n.phase) * 14 * t;
-            const midY = (n.y + smoothRing.y) * 0.5 + Math.cos(tick + n.phase) * 14 * t;
+            const alpha = t * palette.filamentAlpha;
+            const midX = (n.x + ringState.x) * 0.5 + Math.sin(tick * 1.2 + n.phase) * 16 * t;
+            const midY = (n.y + ringState.y) * 0.5 + Math.cos(tick * 1.2 + n.phase) * 16 * t;
 
-            const grad = ctx.createLinearGradient(n.x, n.y, smoothRing.x, smoothRing.y);
-            grad.addColorStop(0, `rgba(${n.color}, ${(alpha * 0.9).toFixed(3)})`);
-            grad.addColorStop(1, `rgba(37, 99, 235, ${(alpha * 0.78).toFixed(3)})`);
+            const grad = ctx.createLinearGradient(n.x, n.y, ringState.x, ringState.y);
+            grad.addColorStop(0, `rgba(${n.color}, ${(alpha * 0.92).toFixed(3)})`);
+            grad.addColorStop(1, `rgba(${cursorColor}, ${(alpha * 0.85).toFixed(3)})`);
 
             ctx.strokeStyle = grad;
-            ctx.lineWidth = 0.85 + t * 1.15;
+            ctx.lineWidth = 0.85 + t * 1.2;
             ctx.beginPath();
             ctx.moveTo(n.x, n.y);
-            ctx.quadraticCurveTo(midX, midY, smoothRing.x, smoothRing.y);
+            ctx.quadraticCurveTo(midX, midY, ringState.x, ringState.y);
             ctx.stroke();
+
+            // Glowing siphoned blob packet traveling along the Bezier filament into the cursor
+            if (t > 0.16) {
+              const u = n.packetPhase;
+              const inv = 1 - u;
+              const px = inv * inv * n.x + 2 * inv * u * midX + u * u * ringState.x;
+              const py = inv * inv * n.y + 2 * inv * u * midY + u * u * ringState.y;
+              const pAlpha = Math.sin(u * Math.PI) * t * (palette.halo ? 0.95 : 0.8);
+              const pRadius = 1.4 + t * 1.3;
+
+              ctx.fillStyle = `rgba(${cursorColor}, ${pAlpha.toFixed(3)})`;
+              ctx.beginPath();
+              ctx.arc(px, py, pRadius, 0, Math.PI * 2);
+              ctx.fill();
+            }
           }
         }
       }
@@ -1168,18 +1610,25 @@ let labels = ports
       for (let i = 0; i < nodes.length; i++) {
         const n = nodes[i];
         const nearCursor = pointer.active
-          ? Math.max(0, 1 - Math.hypot(smoothRing.x - n.x, smoothRing.y - n.y) / graftRadius)
+          ? Math.max(0, 1 - Math.hypot(ringState.x - n.x, ringState.y - n.y) / graftRadius)
           : 0;
-        const r = n.r + nearCursor * 1.8;
-        const alpha = 0.24 + nearCursor * 0.65;
+        const r = n.r + nearCursor * 1.9;
+        const alpha = palette.nodeBaseAlpha + nearCursor * palette.nodeNearAlpha;
+
+        if (palette.halo && nearCursor > 0.12) {
+          ctx.fillStyle = `rgba(${n.color}, ${(nearCursor * 0.22).toFixed(3)})`;
+          ctx.beginPath();
+          ctx.arc(n.x, n.y, r + 5.5, 0, Math.PI * 2);
+          ctx.fill();
+        }
 
         ctx.fillStyle = `rgba(${n.color}, ${alpha.toFixed(3)})`;
         ctx.beginPath();
         ctx.arc(n.x, n.y, r, 0, Math.PI * 2);
         ctx.fill();
 
-        if (nearCursor > 0.2) {
-          ctx.strokeStyle = `rgba(${n.color}, ${(nearCursor * 0.4).toFixed(3)})`;
+        if (nearCursor > 0.22) {
+          ctx.strokeStyle = `rgba(${n.color}, ${(nearCursor * 0.45).toFixed(3)})`;
           ctx.lineWidth = 1;
           ctx.beginPath();
           ctx.arc(n.x, n.y, r + 4, 0, Math.PI * 2);
@@ -1187,60 +1636,87 @@ let labels = ports
         }
       }
 
-      // Draw silky glowing comet trail behind mouse
-      if (trail.length > 1) {
-        for (let i = 1; i < trail.length; i++) {
-          const p0 = trail[i - 1];
-          const p1 = trail[i];
-          ctx.strokeStyle = `rgba(${p1.color}, ${(p1.life * 0.34).toFixed(3)})`;
-          ctx.lineWidth = Math.max(0.6, p1.radius * p1.life);
-          ctx.lineCap = "round";
+      // Draw silky tapered quadratic Bezier comet ribbon behind mouse
+      if (trail.length > 2) {
+        ctx.lineCap = "round";
+        ctx.lineJoin = "round";
+        for (let i = 1; i < trail.length - 1; i++) {
+          const prev = trail[i - 1];
+          const curr = trail[i];
+          const next = trail[i + 1];
+          const mx1 = (prev.x + curr.x) * 0.5;
+          const my1 = (prev.y + curr.y) * 0.5;
+          const mx2 = (curr.x + next.x) * 0.5;
+          const my2 = (curr.y + next.y) * 0.5;
+
+          const ratio = i / trail.length;
+          const alpha = curr.life * ratio * palette.trailAlpha;
+          ctx.strokeStyle = `rgba(${curr.color}, ${alpha.toFixed(3)})`;
+          ctx.lineWidth = Math.max(0.7, curr.radius * curr.life * (0.45 + ratio * 0.65));
           ctx.beginPath();
-          ctx.moveTo(p0.x, p0.y);
-          ctx.lineTo(p1.x, p1.y);
+          ctx.moveTo(mx1, my1);
+          ctx.quadraticCurveTo(curr.x, curr.y, mx2, my2);
           ctx.stroke();
         }
       }
 
+      // Decay trail points frame-rate independently
       for (let i = trail.length - 1; i >= 0; i--) {
-        const p = trail[i];
-        p.life -= 0.045;
-        if (p.life <= 0) {
+        trail[i].life -= 2.8 * dt;
+        if (trail[i].life <= 0) {
           trail.splice(i, 1);
-        } else {
-          ctx.fillStyle = `rgba(${p.color}, ${(p.life * 0.55).toFixed(3)})`;
-          ctx.beginPath();
-          ctx.arc(p.x, p.y, Math.max(0.7, p.radius * p.life * 0.55), 0, Math.PI * 2);
-          ctx.fill();
         }
       }
 
-      // Update & draw click burst sparks
+      // Draw canvas click shockwaves
+      for (let i = shockwaves.length - 1; i >= 0; i--) {
+        const w = shockwaves[i];
+        w.life -= 2.1 * dt;
+        if (w.life <= 0) {
+          shockwaves.splice(i, 1);
+          continue;
+        }
+        const progress = 1 - w.life;
+        const eased = 1 - Math.pow(1 - progress, 3);
+        const radius = w.r + (w.maxR - w.r) * eased;
+        ctx.strokeStyle = `rgba(${w.color}, ${(w.life * (palette.halo ? 0.34 : 0.24)).toFixed(3)})`;
+        ctx.lineWidth = 1.4 * w.life;
+        ctx.beginPath();
+        ctx.arc(w.x, w.y, radius, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+
+      // Update & draw tapered click burst streak sparks
+      const sparkDrag = Math.exp(-4.2 * dt);
+      ctx.lineCap = "round";
       for (let i = sparks.length - 1; i >= 0; i--) {
         const s = sparks[i];
-        s.x += s.vx;
-        s.y += s.vy;
-        s.vx *= 0.94;
-        s.vy *= 0.94;
-        s.life -= 0.032;
+        s.px = s.x;
+        s.py = s.y;
+        s.x += s.vx * dt;
+        s.y += s.vy * dt;
+        s.vx *= sparkDrag;
+        s.vy *= sparkDrag;
+        s.life -= 2.15 * dt;
         if (s.life <= 0) {
           sparks.splice(i, 1);
         } else {
-          ctx.fillStyle = `rgba(${s.color}, ${(s.life * 0.9).toFixed(3)})`;
+          ctx.strokeStyle = `rgba(${s.color}, ${(s.life * 0.88).toFixed(3)})`;
+          ctx.lineWidth = Math.max(0.8, s.r * s.life);
           ctx.beginPath();
-          ctx.arc(s.x, s.y, s.r * s.life, 0, Math.PI * 2);
-          ctx.fill();
+          ctx.moveTo(s.px, s.py);
+          ctx.lineTo(s.x, s.y);
+          ctx.stroke();
         }
       }
     }
-
-    requestAnimationFrame(animate);
   }
 
   /* ==========================================================================
      Boot
      ========================================================================== */
 
+  initTheme();
   initHeroWorkbench();
   initRegistries();
   initAbiDemo();
