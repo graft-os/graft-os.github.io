@@ -9,7 +9,7 @@
     en: {
       metaTitle: "graft — Functional Package Manager with Zero-Patch FHS Sandboxes",
       metaDesc:
-        "A functional package manager in Rust that grafts Debian, Arch, Fedora, openSUSE, Void, Ubuntu, CachyOS, Alpine, and Nix registries onto a statically typed functional DSL, read-only CAS, and zero-patch FHS sandboxes.",
+        "A functional package manager in Rust that grafts Debian, Arch, Fedora, openSUSE, Void, Ubuntu, CachyOS, Alpine, Nix, and pinned GitHub Releases / URL tarballs onto a statically typed functional DSL, read-only CAS, and zero-patch FHS sandboxes.",
       "nav.overview": "Overview",
       "nav.registries": "Registries",
       "nav.abi": "ABI Safety",
@@ -22,7 +22,7 @@
       "hero.chip": "Rust · Typed Functional DSL · Zero-Patch FHS",
       "hero.title": "Experience liftoff with<br />a typed functional core.",
       "hero.subtitle":
-        "Siphon verified binaries from <strong>Debian, Arch, Fedora, openSUSE, Void, Ubuntu, CachyOS, Alpine, and Nix</strong> into a kernel-immutable CAS store—running untouched in zero-patch FHS sandboxes with compile-time ABI safety.",
+        "Siphon verified binaries from <strong>Debian, Arch, Fedora, openSUSE, Void, Ubuntu, CachyOS, Alpine, Nix, and GitHub Releases / URL tarballs</strong> into a kernel-immutable CAS store—running untouched in zero-patch FHS sandboxes with compile-time ABI safety.",
       "hero.ctaStart": "Quick Start",
       "hero.ctaDsl": "Explore DSL",
       "hero.stat1": "First-class registries",
@@ -56,12 +56,12 @@
       "why.c3Old":
         "Slow monorepo evaluation and massive cache rebuilds just to get standard stable packages.",
       "why.c3New":
-        "Siphon signed binaries directly from Debian Trixie (<code>-updates</code> &amp; <code>-security</code>), Arch, Fedora, openSUSE, Void, Ubuntu, CachyOS, Alpine, and <code>cache.nixos.org</code> into a deduplicated CAS pinned by <code>graft.lock</code>.",
+        "Siphon signed binaries directly from Debian Trixie (<code>-updates</code> &amp; <code>-security</code>), Arch, Fedora, openSUSE, Void, Ubuntu, CachyOS, Alpine, <code>cache.nixos.org</code>, and SHA-256-pinned GitHub Releases / URL tarballs into a deduplicated CAS pinned by <code>graft.lock</code>.",
 
       "reg.eyebrow": "Multi-Ecosystem Siphons",
       "reg.title": "Borrow from every Linux ecosystem, verified and pinned.",
       "reg.lead":
-        "Select a registry to inspect its import declaration, snapshot pinning, phantom ABI domain, and ad-hoc CLI usage.",
+        "Select a registry or archive source to inspect its declaration, snapshot or hash pinning, phantom ABI domain, and CLI usage.",
       "reg.tagDebian": "Primary",
       "reg.descDebian":
         "Trixie, Sid &amp; <code>snapshot.debian.org</code> pins with automatic <code>-updates</code> and <code>-security</code>.",
@@ -85,6 +85,8 @@
         "Rolling XBPS packages for both <code>glibc</code> and <code>musl</code> ABI domains parsed directly from <code>repodata</code> plists.",
       "reg.descPkgbuild":
         "Vendor AUR/Arch <code>PKGBUILD</code>s with <code>.SRCINFO</code> sandboxes, or layer signed apt repos like Docker.",
+      "reg.descGithub":
+        "SHA-256-pinned (and optional <code>gpgv</code>-signed) prebuilt tarballs via <code>github { ... }</code> and <code>archive { ... }</code>, with per-arch hashes and optional <code>domain</code> binding.",
 
       "abi.eyebrow": "Phantom ABI Types",
       "abi.title": "Mixing incompatible ABIs fails<br />at compile time—never at runtime.",
@@ -100,7 +102,7 @@
       "arch.s1Name": "Typed DSL & Evaluator",
       "arch.s1Sub": "Parser · Phantom ABI · Lazy Records",
       "arch.s2Name": "Registry Siphons",
-      "arch.s2Sub": "InRelease · RPM-MD · XBPS · pacman · APKINDEX · NAR",
+      "arch.s2Sub": "InRelease · RPM-MD · XBPS · pacman · APKINDEX · NAR · Tarballs",
       "arch.s3Name": "Backtracking Solver",
       "arch.s3Sub": "OR-deps · Conflicts · graft.lock",
       "arch.s4Name": "Read-Only CAS",
@@ -124,7 +126,7 @@
         "<code>graft eval --hashes</code> computes structural hashes that ignore comments, formatting, and alpha-equivalent local variable renames.",
       "feat.b5Title": "Cryptographic Verification & Offline Replay",
       "feat.b5Desc":
-        "SHA256 chains across Debian <code>InRelease</code> and RPM-MD <code>repomd.xml</code>, <code>gpgv</code> signatures for extra apt repos, ed25519 verification for Nix narinfos, plus strict <code>GRAFT_OFFLINE=1 --locked</code> replay.",
+        "SHA256 chains across Debian <code>InRelease</code> and RPM-MD <code>repomd.xml</code>, <code>gpgv</code> signatures for extra repos and release tarballs, mandatory SHA-256 on <code>archive</code>/<code>github</code>, ed25519 verification for Nix narinfos, plus strict <code>GRAFT_OFFLINE=1 --locked</code> replay.",
       "feat.b6Title": "Clean Binary Exposure & Atomic Profiles",
       "feat.b6Desc":
         "<code>graft install</code>, <code>graft home</code>, and <code>isolate(...)</code> expose <em>only</em> the binaries of requested root packages—never leaking transitive tools like <code>ldd</code> or <code>iconv</code>—with full generation diffing (<code>profile diff</code>), instant rollbacks, and garbage collection.",
@@ -135,6 +137,7 @@
         'Explore Graft\'s core types, functional pipelines, built-in functions, and developer tooling from <a href="https://github.com/graft-os/graft/blob/main/docs/language.md" target="_blank" rel="noopener noreferrer" class="inline-link">docs/language.md ↗</a>.',
       "lang.tabTypes": "Values & Types",
       "lang.tabPipelines": "Pipelines & Records",
+      "lang.tabShells": "Builds & Shell Inputs",
       "lang.tabBuiltins": "Builtins",
       "lang.tabCli": "CLI & Editor Tooling",
 
@@ -177,7 +180,7 @@
     ko: {
       metaTitle: "graft — 제로 패치 FHS 샌드박스를 갖춘 함수형 패키지 매니저",
       metaDesc:
-        "Debian, Arch, Fedora, openSUSE, Void, Ubuntu, CachyOS, Alpine, Nix 레지스트리를 정적 타입 함수형 DSL, 읽기 전용 CAS, 제로 패치 FHS 샌드박스 위에 접목하는 Rust 기반 함수형 패키지 매니저.",
+        "Debian, Arch, Fedora, openSUSE, Void, Ubuntu, CachyOS, Alpine, Nix 레지스트리와 해시 고정 GitHub 릴리스·URL 타볼을 정적 타입 함수형 DSL, 읽기 전용 CAS, 제로 패치 FHS 샌드박스 위에 접목하는 Rust 기반 함수형 패키지 매니저.",
       "nav.overview": "개요",
       "nav.registries": "레지스트리",
       "nav.abi": "ABI 안전성",
@@ -190,7 +193,7 @@
       "hero.chip": "Rust · 정적 타입 함수형 DSL · 제로 패치 FHS",
       "hero.title": "정적 타입 함수형 코어로<br />새로운 도약을 경험하세요.",
       "hero.subtitle":
-        "<strong>Debian, Arch, Fedora, openSUSE, Void, Ubuntu, CachyOS, Alpine, Nix</strong>의 검증된 바이너리를 커널 불변 CAS 저장소로 가져와, 컴파일 타임 ABI 안전성이 보장되는 제로 패치 FHS 샌드박스에서 그대로 실행합니다.",
+        "<strong>Debian, Arch, Fedora, openSUSE, Void, Ubuntu, CachyOS, Alpine, Nix 및 GitHub 릴리스·URL 타볼</strong>의 검증된 바이너리를 커널 불변 CAS 저장소로 가져와, 컴파일 타임 ABI 안전성이 보장되는 제로 패치 FHS 샌드박스에서 그대로 실행합니다.",
       "hero.ctaStart": "빠른 시작",
       "hero.ctaDsl": "DSL 살펴보기",
       "hero.stat1": "공식 지원 레지스트리",
@@ -224,12 +227,12 @@
       "why.c3Old":
         "표준 안정 패키지를 쓰기 위해서도 거대한 모노레포 평가와 대규모 캐시 재빌드가 필요함.",
       "why.c3New":
-        "Debian Trixie(<code>-updates</code> &amp; <code>-security</code>), Arch, Fedora, openSUSE, Void, Ubuntu, CachyOS, Alpine, <code>cache.nixos.org</code>의 서명된 바이너리를 중복 제거 CAS로 가져와 <code>graft.lock</code>에 고정합니다.",
+        "Debian Trixie(<code>-updates</code> &amp; <code>-security</code>), Arch, Fedora, openSUSE, Void, Ubuntu, CachyOS, Alpine, <code>cache.nixos.org</code>, 그리고 SHA-256 고정 GitHub 릴리스·URL 타볼의 검증된 바이너리를 중복 제거 CAS로 가져와 <code>graft.lock</code>에 고정합니다.",
 
       "reg.eyebrow": "멀티 에코시스템 사이펀",
       "reg.title": "모든 리눅스 생태계의 패키지를 검증하고 고정해 쓰세요.",
       "reg.lead":
-        "레지스트리를 선택해 import 선언, 스냅샷 고정, 팬텀 ABI 도메인, 그리고 즉석 CLI 실행 예제를 확인해 보세요.",
+        "레지스트리나 아카이브 소스를 선택해 선언 방식, 스냅샷·해시 고정, 팬텀 ABI 도메인, 그리고 CLI 실행 예제를 확인해 보세요.",
       "reg.tagDebian": "기본",
       "reg.descDebian":
         "Trixie, Sid 및 <code>snapshot.debian.org</code> 고정과 자동 <code>-updates</code> / <code>-security</code> 지원.",
@@ -253,6 +256,8 @@
         "<code>repodata</code> plist를 직접 파싱해 <code>glibc</code>와 <code>musl</code> 두 ABI 도메인의 롤링 XBPS 패키지를 모두 지원.",
       "reg.descPkgbuild":
         "<code>.SRCINFO</code> 샌드박스로 AUR/Arch <code>PKGBUILD</code>를 벤더링하거나 Docker 같은 서명된 apt 저장소를 결합.",
+      "reg.descGithub":
+        "<code>github { ... }</code> 및 <code>archive { ... }</code>로 아키텍처별 SHA-256 검증(및 선택적 <code>gpgv</code> 서명)이 적용된 사전 빌드 타볼을 가져오고 <code>domain</code>으로 ABI를 바인딩.",
 
       "abi.eyebrow": "팬텀 ABI 타입",
       "abi.title": "호환되지 않는 ABI 혼용은<br />런타임이 아닌 컴파일 타임에 차단됩니다.",
@@ -268,7 +273,7 @@
       "arch.s1Name": "타입 DSL & 평가기",
       "arch.s1Sub": "파서 · 팬텀 ABI · 지연 레코드",
       "arch.s2Name": "레지스트리 사이펀",
-      "arch.s2Sub": "InRelease · RPM-MD · XBPS · pacman · APKINDEX · NAR",
+      "arch.s2Sub": "InRelease · RPM-MD · XBPS · pacman · APKINDEX · NAR · Tarballs",
       "arch.s3Name": "백트래킹 솔버",
       "arch.s3Sub": "OR-의존성 · 충돌 해결 · graft.lock",
       "arch.s4Name": "읽기 전용 CAS",
@@ -292,7 +297,7 @@
         "<code>graft eval --hashes</code>는 주석, 포매팅, 알파 동치인 지역 변수 이름 변경을 무시하고 구조적 해시를 계산합니다.",
       "feat.b5Title": "암호학적 검증 & 오프라인 재현",
       "feat.b5Desc":
-        "Debian <code>InRelease</code> 및 RPM-MD <code>repomd.xml</code> SHA256 체인, 추가 apt 저장소 <code>gpgv</code> 서명, Nix narinfo ed25519 검증, 그리고 엄격한 <code>GRAFT_OFFLINE=1 --locked</code> 오프라인 재현을 지원합니다.",
+        "Debian <code>InRelease</code> 및 RPM-MD <code>repomd.xml</code> SHA256 체인, 추가 저장소·릴리스 타볼 <code>gpgv</code> 서명, <code>archive</code>/<code>github</code> 필수 SHA-256 검증, Nix narinfo ed25519 검증, 그리고 엄격한 <code>GRAFT_OFFLINE=1 --locked</code> 오프라인 재현을 지원합니다.",
       "feat.b6Title": "깔끔한 바이너리 노출 & 원자적 프로파일",
       "feat.b6Desc":
         "<code>graft install</code>, <code>graft home</code>, <code>isolate(...)</code>는 요청한 루트 패키지의 바이너리<em>만</em> 노출해 <code>ldd</code>나 <code>iconv</code> 같은 전이 도구가 새어 나오지 않으며, 세대별 비교(<code>profile diff</code>), 즉시 롤백, 가비지 컬렉션을 제공합니다.",
@@ -303,6 +308,7 @@
         '<a href="https://github.com/graft-os/graft/blob/main/docs/language.md" target="_blank" rel="noopener noreferrer" class="inline-link">docs/language.md ↗</a>를 바탕으로 Graft의 핵심 타입, 함수형 파이프라인, 내장 함수, 개발자 도구를 살펴보세요.',
       "lang.tabTypes": "값 & 타입",
       "lang.tabPipelines": "파이프라인 & 레코드",
+      "lang.tabShells": "빌드 & 셸 입력",
       "lang.tabBuiltins": "내장 함수",
       "lang.tabCli": "CLI & 에디터 도구",
 
@@ -369,8 +375,8 @@
       "true", "false", "self", "super", "cmd",
     ]);
     const builtins = new Set([
-      "compose", "isolate", "sandbox", "shell", "build", "pkgbuild", "home",
-      "system", "map", "filter", "any", "all", "foldl", "range", "sort",
+      "compose", "isolate", "sandbox", "shell", "build", "pkgbuild", "archive", "github", "home",
+      "system", "inputs", "map", "filter", "any", "all", "foldl", "range", "sort",
       "upper", "lower", "toString", "fromEntries", "mapValues", "optionals",
       "unique", "flatten", "keys", "values", "assert",
     ]);
@@ -761,6 +767,47 @@ let yay = pkgbuild {
 }`,
       cli: `graft pkgbuild fetch aur:yay-bin && graft build examples/pkgbuild.graft`,
     },
+    github: {
+      provider: "github { ... } / archive { ... }",
+      title: {
+        en: "GitHub Releases & URLs — Pinned Prebuilt Tarballs",
+        ko: "GitHub 릴리스 & URL — 해시 고정 사전 빌드 타볼",
+      },
+      abi: "Pkg<debian:trixie:x86_64> (via domain = debian)",
+      summary: {
+        en: "Streams prebuilt .tar.zst/.tar.xz/.tar.gz release tarballs directly to disk, verifies mandatory SHA-256 digests (an empty sha256 prints the hash and refuses to unpack) and optional gpgv detached signatures before unpacking into the CAS, and records them in graft.lock for offline replay. Without domain, archives must be isolate()d; setting domain = debian lets them join Debian compose and interpolate as \"${llvm}/bin/clang\".",
+        ko: "사전 빌드된 .tar.zst/.tar.xz/.tar.gz 릴리스 타볼을 디스크로 스트리밍하고, 필수 SHA-256 해시(빈 sha256은 해시만 출력하고 언팩을 거부)와 선택적 gpgv 분리 서명을 검증한 뒤 CAS에 언팩하여 오프라인 재현용 graft.lock에 기록합니다. domain이 없으면 isolate()로 격리해 사용하며, domain = debian을 지정하면 Debian compose에 합류하고 \"${llvm}/bin/clang\"처럼 문자열 보간할 수 있습니다.",
+      },
+      code: `import debian from registry.debian { release = "trixie" }
+
+let llvm = github {
+  name = "llvm",
+  repo = "llvm/llvm-project",
+  tag = "llvmorg-23.1.3",
+  asset = {
+    x86_64 = "LLVM-23.1.3-Linux-X64.tar.zst",
+    aarch64 = "LLVM-23.1.3-Linux-ARM64.tar.zst",
+  },
+  sha256 = {
+    x86_64 = "14d2f701eb68fb799001bdea6231048f3990690fa2f406d563555ff8f744daba",
+    aarch64 = "1154f37ec15b5654fcb8cc3a8a2352a4cc4eef44bdff7ddd47fb10ea85c82f01",
+  },
+  strip = 1,
+  domain = debian, -- omit to require isolate()
+  -- key = ./keys/llvm-release.asc, -- optional gpgv .sig
+}
+
+let default = shell {
+  env = compose(
+    debian.{ bash, coreutils, libc6-dev } ++ [
+      debian."libstdc++6",
+      llvm,
+    ],
+  ),
+  vars = { CC = "\${llvm}/bin/clang" },
+}`,
+      cli: `graft lock examples/github_release.graft`,
+    },
   };
 
   const ABI_MODES = {
@@ -864,19 +911,21 @@ let working = shell {
         ko: "암호학적으로 검증된 레지스트리 인덱스 사이펀",
       },
       desc: {
-        en: "Rather than recompiling upstream packages from scratch, Graft streams and verifies native distribution indices and prebuilt archives across nine ecosystems.",
-        ko: "업스트림 패키지를 처음부터 다시 컴파일하는 대신, 아홉 개 생태계의 네이티브 배포판 인덱스와 사전 빌드 아카이브를 스트리밍하며 검증합니다.",
+        en: "Rather than recompiling upstream packages from scratch, Graft streams and verifies native distribution indices across nine ecosystems as well as SHA-256-pinned GitHub Releases and URL tarballs.",
+        ko: "업스트림 패키지를 처음부터 다시 컴파일하는 대신, 아홉 개 생태계의 네이티브 배포판 인덱스와 SHA-256 고정 GitHub 릴리스·URL 타볼을 스트리밍하며 검증합니다.",
       },
       bullets: {
         en: [
           "Debian &amp; Ubuntu: <code>InRelease</code> → <code>Packages.gz/xz</code> SHA256 chain + <code>gpgv</code>.",
           "Fedora &amp; openSUSE: SHA256-verified <code>repomd.xml</code> → <code>primary.xml</code> + pure-Rust RPM/CPIO.",
           "Arch, CachyOS, Void (<code>index.plist</code>/<code>.xbps</code>), Alpine <code>APKINDEX</code> &amp; Nix ed25519 narinfos.",
+          "Prebuilt tarballs (<code>github</code> / <code>archive</code>): streamed to disk with mandatory SHA-256 &amp; optional <code>gpgv</code> <code>.sig</code> checks.",
         ],
         ko: [
           "Debian &amp; Ubuntu: <code>InRelease</code> → <code>Packages.gz/xz</code> SHA256 체인 + <code>gpgv</code> 서명 검증.",
           "Fedora &amp; openSUSE: SHA256 검증된 <code>repomd.xml</code> → <code>primary.xml</code> 및 순수 Rust RPM/CPIO 언팩.",
           "Arch, CachyOS, Void(<code>index.plist</code>/<code>.xbps</code>), Alpine <code>APKINDEX</code> 및 Nix ed25519 narinfo.",
+          "사전 빌드 타볼(<code>github</code> / <code>archive</code>): 디스크 스트리밍, 필수 SHA-256 검증 및 선택적 <code>gpgv</code> <code>.sig</code> 서명 확인.",
         ],
       },
       artifact: `Registry Siphons
@@ -885,7 +934,8 @@ let working = shell {
   ├── Void Linux      ──► <arch>-repodata + index.plist + .xbps
   ├── Arch/CachyOS    ──► core / extra / multilib.db + Chaotic-AUR
   ├── Alpine          ──► APKINDEX.tar.gz (musl)
-  └── Nix             ──► Hydra eval + ed25519 narinfo + NAR`,
+  ├── Nix             ──► Hydra eval + ed25519 narinfo + NAR
+  └── Releases / URLs ──► github/archive + SHA-256 (+ gpgv .sig)`,
     },
     {
       tag: { en: "Stage 03 · Dependency Resolution", ko: "단계 03 · 의존성 해석" },
@@ -894,22 +944,22 @@ let working = shell {
         ko: "제약 조건 인식 백트래킹 솔버 & graft.lock",
       },
       desc: {
-        en: "Resolves complex distro dependency graphs deterministically, pinning exact archive URLs, source package metadata, and cryptographic hashes into graft.lock.",
-        ko: "복잡한 배포판 의존성 그래프를 결정론적으로 해석하고, 정확한 아카이브 URL, 소스 패키지 메타데이터, 암호화 해시를 graft.lock에 고정합니다.",
+        en: "Resolves complex distro dependency graphs deterministically, pinning exact archive URLs, source package metadata, and cryptographic hashes into graft.lock right beside the recipe.",
+        ko: "복잡한 배포판 의존성 그래프를 결정론적으로 해석하고, 정확한 아카이브 URL, 소스 패키지 메타데이터, 암호화 해시를 레시피 옆의 graft.lock에 고정합니다.",
       },
       bullets: {
         en: [
           "Full dpkg version ordering, version intersection, and re-selection.",
           "OR-dependency backtracking on transitive conflicts, versioned <code>Provides</code>, and <code>Conflicts</code>/<code>Breaks</code>.",
-          "Records upstream source package + version so <code>graft audit</code> maps CVEs accurately.",
+          "<code>graft lock dir/x.graft</code> writes <code>dir/graft.lock</code> automatically (<code>-o</code> overrides), recording source packages for <code>graft audit</code>.",
         ],
         ko: [
           "완전한 dpkg 버전 정렬, 버전 교집합 계산 및 재선택 지원.",
           "전이 충돌 시 OR-의존성 백트래킹, 버전 지정 <code>Provides</code> 및 <code>Conflicts</code>/<code>Breaks</code> 처리.",
-          "<code>graft audit</code>가 CVE를 정확히 매핑할 수 있도록 업스트림 소스 패키지와 버전을 기록.",
+          "<code>graft lock dir/x.graft</code>는 기본적으로 <code>dir/graft.lock</code>을 생성(<code>-o</code>로 재정의)하며 <code>graft audit</code>용 소스 패키지 정보를 기록.",
         ],
       },
-      artifact: `graft.lock (pinned closure)
+      artifact: `graft.lock (beside recipe; -o overrides)
   ├── package: jq 1.7.1-3+deb13u1
   │   ├── source: jq (1.7.1-3+deb13u1)
   │   ├── sha256: 9f41e8c3…a02b
@@ -988,7 +1038,7 @@ let working = shell {
           <tr><td>List&lt;T&gt;</td><td><code>[1, 2, 3]</code> — 동종(homogeneous) 정적 타입 리스트</td></tr>
           <tr><td>{ a: T, .. }</td><td>중첩 점 표기법 <code>{ b.c = 2 }</code>과 딥 머지 <code>&amp;</code>를 지원하는 지연 오픈 레코드</td></tr>
           <tr><td>fn(A, B) -&gt; C</td><td><code>\\x, y -&gt; x + y</code> 또는 타입 표기 <code>fn(x: Int) -&gt; x * 2</code> (호출 지점 검사)</td></tr>
-          <tr><td>Pkg&lt;Domain&gt;</td><td><code>debian.jq</code>, <code>debian."libstdc++6"</code> — 레지스트리 ABI 도메인 태그 포함</td></tr>
+          <tr><td>Pkg&lt;Domain&gt;</td><td><code>debian.jq</code>, <code>debian."libstdc++6"</code>, <code>github { ... }</code>, <code>archive { ... }</code> — 레지스트리 또는 아카이브 ABI 도메인 태그 포함</td></tr>
           <tr><td>Env&lt;Domain&gt;</td><td><code>compose debian.{ bash, jq }</code> — 이종 ABI 합성을 컴파일 타임에 차단</td></tr>
           <tr><td>App</td><td><code>isolate arch.neovim</code> (CLI 심) 또는 <code>sandbox arch.firefox</code> (FHS 앱)</td></tr>
           <tr><td>Shell / Build</td><td><code>shell { ... }</code>, <code>build { ... }</code>, <code>pkgbuild { ... }</code>, <code>home { ... }</code>, <code>system { ... }</code></td></tr>
@@ -1007,7 +1057,7 @@ let working = shell {
           <tr><td>List&lt;T&gt;</td><td><code>[1, 2, 3]</code> — homogeneous, statically typed lists</td></tr>
           <tr><td>{ a: T, .. }</td><td>Lazy open records with nested dot shorthand <code>{ b.c = 2 }</code> and deep merge <code>&amp;</code></td></tr>
           <tr><td>fn(A, B) -&gt; C</td><td><code>\\x, y -&gt; x + y</code> or annotated <code>fn(x: Int) -&gt; x * 2</code> (call-site checked)</td></tr>
-          <tr><td>Pkg&lt;Domain&gt;</td><td><code>debian.jq</code>, <code>debian."libstdc++6"</code> — tagged with registry ABI domain</td></tr>
+          <tr><td>Pkg&lt;Domain&gt;</td><td><code>debian.jq</code>, <code>debian."libstdc++6"</code>, <code>github { ... }</code>, <code>archive { ... }</code> — tagged with registry or archive ABI domain</td></tr>
           <tr><td>Env&lt;Domain&gt;</td><td><code>compose debian.{ bash, jq }</code> — rejects cross-ABI composition at compile time</td></tr>
           <tr><td>App</td><td><code>isolate arch.neovim</code> (CLI shim) or <code>sandbox arch.firefox</code> (FHS app)</td></tr>
           <tr><td>Shell / Build</td><td><code>shell { ... }</code>, <code>build { ... }</code>, <code>pkgbuild { ... }</code>, <code>home { ... }</code>, <code>system { ... }</code></td></tr>
@@ -1046,6 +1096,83 @@ let labels = ports
         </div>
       </div>
     `,
+    shells: (lang) => {
+      const code = `import debian from registry.debian { release = "trixie" }
+
+let llvm = github {
+  name = "llvm",
+  repo = "llvm/llvm-project",
+  tag = "llvmorg-23.1.3",
+  asset = { x86_64 = "LLVM-23.1.3-Linux-X64.tar.zst" },
+  sha256 = {
+    x86_64 = "14d2f701eb68fb799001bdea6231048f3990690fa2f406d563555ff8f744daba",
+  },
+  strip = 1,
+  domain = debian,
+}
+
+let llvm_shared = build {
+  name = "llvm-shared",
+  toolchain = compose(
+    debian.{ bash, coreutils, libc6-dev, zlib1g-dev } ++ [
+      debian.libzstd-dev, debian."libstdc++-14-dev", llvm,
+    ],
+  ),
+  run = cmd "set -euo pipefail; mkdir -p \\"$OUT/lib\\"; LIBS=$(\\"\${llvm}/bin/llvm-config\\" --libfiles x86 aarch64 passes irreader bitwriter analysis); \\"\${llvm}/bin/clang++\\" -fuse-ld=lld -shared -o \\"$OUT/lib/libLLVM.so.23.1\\" -Wl,--gc-sections -static-libstdc++ -static-libgcc -Wl,--whole-archive $LIBS -Wl,--no-whole-archive -Wl,-Bstatic -lz -lzstd -Wl,-Bdynamic -lpthread -ldl -lm",
+}
+
+let default = shell {
+  env = compose(
+    debian.{ bash, coreutils, libc6-dev } ++ [
+      debian."libstdc++6", llvm,
+    ],
+  ),
+  inputs = [llvm_shared],
+  vars = {
+    CC = "\${llvm}/bin/clang",
+    LD = "\${llvm}/bin/ld.lld",
+    LLVM_LIB = "\${llvm_shared}/lib/libLLVM.so.23.1",
+  },
+}`;
+      const info =
+        lang === "ko"
+          ? {
+              heading: "examples/llvm_shared.graft — shell.inputs & 보간",
+              bullets: [
+                "LLVM 23.1.3 공식 릴리스 타볼은 LLVM을 정적 <code>libLLVM*.a</code>로만 제공합니다. 이 <code>build</code>는 이를 glibc에만 의존하는 ~65 MiB <code>libLLVM.so.23.1</code>로 링크해, 같은 릴리스의 <code>clang</code>·<code>ld.lld</code>와 함께 컴파일러의 LLVM 백엔드를 구동할 수 있게 합니다.",
+                "<code>shell { inputs = [llvm_shared] }</code>는 빌드 결과를 샌드박스 내 <code>/inputs/llvm-shared</code>에 읽기 전용으로 마운트하고 <code>$INPUT_LLVM_SHARED</code>를 노출합니다.",
+                '<code>"\${llvm}/bin/clang"</code>과 <code>"\${llvm_shared}/lib/libLLVM.so.23.1"</code>은 샌드박스에서는 마운트 경로로, <code>graft env</code> 및 직접 로더 모드에서는 호스트 CAS 경로로 자동 변환됩니다.',
+              ],
+              cliComment: "# 레시피 옆에 graft.lock 생성, 빌드, 검증 및 활성화",
+            }
+          : {
+              heading: "examples/llvm_shared.graft — shell.inputs & Interpolation",
+              bullets: [
+                "LLVM 23.1.3's official release tarball ships LLVM only as static <code>libLLVM*.a</code>. This <code>build</code> links them into a ~65 MiB <code>libLLVM.so.23.1</code> depending only on glibc—ready to drive a compiler's LLVM backend alongside <code>clang</code> and <code>ld.lld</code>.",
+                "<code>shell { inputs = [llvm_shared] }</code> mounts the cached build read-only at <code>/inputs/llvm-shared</code> inside sandboxes and exports <code>$INPUT_LLVM_SHARED</code>.",
+                '<code>"\${llvm}/bin/clang"</code> and <code>"\${llvm_shared}/lib/libLLVM.so.23.1"</code> expand to sandbox mount paths inside <code>bwrap</code>/<code>unshare</code> and rewrite to host CAS paths under <code>graft env</code>.',
+              ],
+              cliComment: "# Lock beside recipe, build, verify, or activate on host",
+            };
+      return `
+      <div class="ref-grid">
+        <div>
+          <pre class="code-block compact"><code>${highlightGraft(code)}</code></pre>
+        </div>
+        <div class="ref-group">
+          <h4>${info.heading}</h4>
+          <ul class="stage-bullets">
+            ${info.bullets.map((b) => `<li>${b}</li>`).join("")}
+          </ul>
+          <pre class="code-block compact"><code><span class="tok-cm">${info.cliComment}</span>
+graft lock examples/llvm_shared.graft
+graft build examples/llvm_shared.graft
+graft develop examples/llvm_shared.graft -c verify-libllvm
+eval "$(graft env examples/llvm_shared.graft)"</code></pre>
+        </div>
+      </div>
+    `;
+    },
     builtins: (lang) => {
       const h =
         lang === "ko"
@@ -1080,7 +1207,7 @@ let labels = ports
         <div class="ref-group">
           <h4>${h[3]}</h4>
           <div class="chip-list">
-            ${["compose", "isolate", "sandbox", "shell", "build", "pkgbuild", "home", "system"]
+            ${["compose", "isolate", "sandbox", "shell", "build", "pkgbuild", "archive", "github", "home", "system"]
               .map((fn) => `<span class="fn-chip">${fn}</span>`)
               .join("")}
           </div>
@@ -1101,6 +1228,7 @@ let labels = ports
           <tr><td>graft eval [--hashes]</td><td>표현식을 평가하고 Unison 스타일 정규 AST 해시를 확인</td></tr>
           <tr><td>graft repl [file.graft]</td><td><code>:t expr</code>, <code>:env</code>, <code>:load</code>, <code>:reset</code>을 지원하는 대화형 평가기</td></tr>
           <tr><td>graft run / graft develop</td><td>즉석 실행(<code>debian#jq</code>) 또는 훅과 툴체인이 포함된 선언적 개발 셸</td></tr>
+          <tr><td>graft lock [file.graft] [-o path] [--check]</td><td>기본적으로 레시피 옆에 <code>graft.lock</code>을 작성(<code>-o</code>로 경로 재정의)하며, 모든 명령이 해당 위치에서 읽음</td></tr>
           <tr><td>graft build [-o result]</td><td>격리된 CA 빌드 및 조기 차단 캐싱을 지원하는 다단계 빌드 DAG</td></tr>
           <tr><td>graft audit [graft.lock]</td><td>OSV 및 Arch Security Tracker 기반의 정확한 소스 패키지 CVE 감사</td></tr>
           <tr><td>graft tree &lt;pkg&gt; --why &lt;dep&gt;</td><td>특정 전이 의존성이 클로저에 포함된 이유를 역추적</td></tr>
@@ -1119,6 +1247,7 @@ let labels = ports
           <tr><td>graft eval [--hashes]</td><td>Evaluate expressions and inspect Unison-style canonical AST hashes</td></tr>
           <tr><td>graft repl [file.graft]</td><td>Interactive evaluator with <code>:t expr</code>, <code>:env</code>, <code>:load</code>, <code>:reset</code></td></tr>
           <tr><td>graft run / graft develop</td><td>Ad-hoc execution (<code>debian#jq</code>) or declarative dev shells with hooks &amp; toolchains</td></tr>
+          <tr><td>graft lock [file.graft] [-o path] [--check]</td><td>Writes <code>graft.lock</code> beside the recipe by default (<code>-o</code> overrides); every command reads it from there</td></tr>
           <tr><td>graft build [-o result]</td><td>Hermetic CA builds &amp; multi-stage DAGs with early-cutoff caching</td></tr>
           <tr><td>graft audit [graft.lock]</td><td>Exact source-package CVE audits via OSV &amp; Arch Security Tracker</td></tr>
           <tr><td>graft tree &lt;pkg&gt; --why &lt;dep&gt;</td><td>Explain why any transitive dependency entered your closure</td></tr>

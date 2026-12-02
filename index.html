@@ -6,7 +6,7 @@
   <title>graft — Functional Package Manager with Zero-Patch FHS Sandboxes</title>
   <meta
     name="description"
-    content="A functional package manager in Rust that grafts Debian, Arch, Fedora, openSUSE, Void, Ubuntu, CachyOS, Alpine, and Nix registries onto a statically typed functional DSL, read-only CAS, and zero-patch FHS sandboxes."
+    content="A functional package manager in Rust that grafts Debian, Arch, Fedora, openSUSE, Void, Ubuntu, CachyOS, Alpine, Nix, and pinned GitHub Releases / URL tarballs onto a statically typed functional DSL, read-only CAS, and zero-patch FHS sandboxes."
   />
   <meta property="og:title" content="graft — Functional Package Manager" />
   <meta
@@ -159,7 +159,7 @@
         </h1>
 
         <p class="hero-subtitle reveal" style="--delay: 140ms" data-i18n-html="hero.subtitle">
-          Siphon verified binaries from <strong>Debian, Arch, Fedora, openSUSE, Void, Ubuntu, CachyOS, Alpine, and Nix</strong>
+          Siphon verified binaries from <strong>Debian, Arch, Fedora, openSUSE, Void, Ubuntu, CachyOS, Alpine, Nix, and GitHub Releases / URL tarballs</strong>
           into a kernel-immutable CAS store—running untouched in zero-patch FHS sandboxes with
           compile-time ABI safety.
         </p>
@@ -307,6 +307,10 @@
             <span class="orb-glyph">⌘</span>
             <span class="orb-label">AUR</span>
           </button>
+          <button type="button" class="float-orb" data-jump-registry="github" style="--orb-color: #8b5cf6; --float-delay: 3.75s; --float-y: -10px" title="Inspect GitHub Releases &amp; URLs">
+            <span class="orb-glyph">↓</span>
+            <span class="orb-label">Releases</span>
+          </button>
         </div>
 
         <div class="editorial-head center reveal">
@@ -366,7 +370,7 @@
             </div>
             <div class="compare-block compare-new">
               <span class="mini-tag mini-tag-ink" data-i18n="why.after">With Graft</span>
-              <p data-i18n-html="why.c3New">Siphon signed binaries directly from Debian Trixie (<code>-updates</code> &amp; <code>-security</code>), Arch, Fedora, openSUSE, Void, Ubuntu, CachyOS, Alpine, and <code>cache.nixos.org</code> into a deduplicated CAS pinned by <code>graft.lock</code>.</p>
+              <p data-i18n-html="why.c3New">Siphon signed binaries directly from Debian Trixie (<code>-updates</code> &amp; <code>-security</code>), Arch, Fedora, openSUSE, Void, Ubuntu, CachyOS, Alpine, <code>cache.nixos.org</code>, and SHA-256-pinned GitHub Releases / URL tarballs into a deduplicated CAS pinned by <code>graft.lock</code>.</p>
             </div>
           </article>
         </div>
@@ -382,7 +386,7 @@
           <span class="section-eyebrow" data-i18n="reg.eyebrow">Multi-Ecosystem Siphons</span>
           <h2 class="display-title" data-i18n="reg.title">Borrow from every Linux ecosystem, verified and pinned.</h2>
           <p class="section-lead" data-i18n="reg.lead">
-            Select a registry to inspect its import declaration, snapshot pinning, phantom ABI domain, and ad-hoc CLI usage.
+            Select a registry or archive source to inspect its declaration, snapshot or hash pinning, phantom ABI domain, and CLI usage.
           </p>
         </div>
 
@@ -476,6 +480,15 @@
                 <span class="reg-tag">makepkg / apt</span>
               </div>
               <p class="reg-desc" data-i18n-html="reg.descPkgbuild">Vendor AUR/Arch <code>PKGBUILD</code>s with <code>.SRCINFO</code> sandboxes, or layer signed apt repos like Docker.</p>
+            </button>
+
+            <button type="button" class="registry-card" data-registry="github" role="tab" aria-selected="false">
+              <div class="reg-head">
+                <span class="reg-dot" style="--dot:#8b5cf6"></span>
+                <span class="reg-name">GitHub Releases &amp; URLs</span>
+                <span class="reg-tag">archive / github</span>
+              </div>
+              <p class="reg-desc" data-i18n-html="reg.descGithub">SHA-256-pinned (and optional <code>gpgv</code>-signed) prebuilt tarballs via <code>github { ... }</code> and <code>archive { ... }</code>, with per-arch hashes and optional <code>domain</code> binding.</p>
             </button>
           </div>
 
@@ -575,7 +588,7 @@
           <button type="button" class="pipe-step" data-stage="1">
             <span class="pipe-num">02</span>
             <strong data-i18n="arch.s2Name">Registry Siphons</strong>
-            <span class="pipe-sub" data-i18n="arch.s2Sub">InRelease · RPM-MD · XBPS · pacman · APKINDEX · NAR</span>
+            <span class="pipe-sub" data-i18n="arch.s2Sub">InRelease · RPM-MD · XBPS · pacman · APKINDEX · NAR · Tarballs</span>
           </button>
           <button type="button" class="pipe-step" data-stage="2">
             <span class="pipe-num">03</span>
@@ -664,8 +677,9 @@
             <h3 data-i18n="feat.b5Title">Cryptographic Verification &amp; Offline Replay</h3>
             <p data-i18n-html="feat.b5Desc">
               SHA256 chains across Debian <code>InRelease</code> and RPM-MD <code>repomd.xml</code>,
-              <code>gpgv</code> signatures for extra apt repos, ed25519 verification for Nix narinfos,
-              plus strict <code>GRAFT_OFFLINE=1 --locked</code> replay.
+              <code>gpgv</code> signatures for extra repos and release tarballs, mandatory SHA-256 on
+              <code>archive</code>/<code>github</code>, ed25519 verification for Nix narinfos, plus
+              strict <code>GRAFT_OFFLINE=1 --locked</code> replay.
             </p>
           </article>
 
@@ -701,6 +715,7 @@
           <div class="lang-tabs" role="tablist" aria-label="Language reference tabs">
             <button type="button" class="lang-tab active" data-lang="types" role="tab" aria-selected="true" data-i18n="lang.tabTypes">Values &amp; Types</button>
             <button type="button" class="lang-tab" data-lang="pipelines" role="tab" aria-selected="false" data-i18n="lang.tabPipelines">Pipelines &amp; Records</button>
+            <button type="button" class="lang-tab" data-lang="shells" role="tab" aria-selected="false" data-i18n="lang.tabShells">Builds &amp; Shell Inputs</button>
             <button type="button" class="lang-tab" data-lang="builtins" role="tab" aria-selected="false" data-i18n="lang.tabBuiltins">Builtins</button>
             <button type="button" class="lang-tab" data-lang="cli" role="tab" aria-selected="false" data-i18n="lang.tabCli">CLI &amp; Editor Tooling</button>
           </div>
@@ -761,12 +776,12 @@ graft run nix#ripgrep -- --version</code></pre>
               <h3 data-i18n="qs.s3Title">Enter a declarative dev shell</h3>
               <button type="button" class="copy-mini copy-light" data-copy="graft init
 graft develop
-graft lock -o graft.lock" data-i18n="common.copy">Copy</button>
+graft lock" data-i18n="common.copy">Copy</button>
             </div>
-            <pre class="code-block compact dark-surface"><code><span class="tok-cm"># Auto-detect Rust/Python/Node project &amp; lock it</span>
+            <pre class="code-block compact dark-surface"><code><span class="tok-cm"># Auto-detect Rust/Python/Node project &amp; write ./graft.lock</span>
 graft init
 graft develop
-graft lock -o graft.lock</code></pre>
+graft lock</code></pre>
           </div>
 
           <div class="qs-card reveal" style="--delay: 210ms">
