@@ -1818,6 +1818,11 @@ body.motion-paused .float-orb {
   height: 100%;
 }
 
+.ref-group .code-block {
+  height: auto;
+  margin-top: 18px;
+}
+
 .ref-group {
   background: var(--surface);
   border: 1px solid var(--line);
